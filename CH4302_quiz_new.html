@@ -1,0 +1,3135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>CH4302</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --text: #182032;
+      --muted: #5a657d;
+      --border: #dce2ee;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff4ff;
+      --correct-bg: #ecfdf5;
+      --correct-border: #10b981;
+      --correct-text: #065f46;
+      --wrong-bg: #fef2f2;
+      --wrong-border: #ef4444;
+      --wrong-text: #991b1b;
+      --radius: 14px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 14px calc(24px + env(safe-area-inset-bottom));
+    }
+
+    sub, sup {
+      font-size: 0.75em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+
+    sup {
+      top: -0.45em;
+    }
+
+    sub {
+      bottom: -0.22em;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Start Screen */
+    .hero-badge {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 5px 11px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+      display: block;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .mode-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 22px;
+      font-size: 0.92rem;
+    }
+
+    .mode-toggle label {
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mode-toggle small {
+      display: block;
+      color: var(--muted);
+      font-weight: 400;
+      font-size: 0.82rem;
+    }
+
+    .switch {
+      width: 48px;
+      height: 28px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.08s ease, opacity 0.15s ease;
+      min-height: 48px;
+      width: 100%;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #e9eef7;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 12px;
+      min-height: 36px;
+      width: auto;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .btn-ghost.confirming {
+      background: var(--wrong-bg);
+      color: var(--wrong-text);
+      border: 1px solid var(--wrong-border);
+    }
+
+    /* Quiz Top Bar */
+    .quiz-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .progress-meta {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .score-pill {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .topic-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .question-text {
+      margin: 0 0 20px;
+      font-size: clamp(1.08rem, 3vw, 1.24rem);
+      font-weight: 700;
+      line-height: 1.48;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-bottom: 20px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 0.96rem;
+      line-height: 1.45;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+      min-height: 52px;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-letter {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .option-text {
+      flex: 1;
+      padding-top: 2px;
+    }
+
+    .option-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .option-btn.selected .option-letter {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .option-btn.correct {
+      border-color: var(--correct-border);
+      background: var(--correct-bg);
+      color: var(--correct-text);
+    }
+
+    .option-btn.correct .option-letter {
+      background: var(--correct-border);
+      border-color: var(--correct-border);
+      color: #ffffff;
+    }
+
+    .option-btn.wrong {
+      border-color: var(--wrong-border);
+      background: var(--wrong-bg);
+      color: var(--wrong-text);
+    }
+
+    .option-btn.wrong .option-letter {
+      background: var(--wrong-border);
+      border-color: var(--wrong-border);
+      color: #ffffff;
+    }
+
+    .feedback-banner {
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .feedback-banner.correct {
+      background: var(--correct-bg);
+      color: var(--correct-text);
+      border: 1px solid var(--correct-border);
+    }
+
+    .feedback-banner.wrong {
+      background: var(--wrong-bg);
+      color: var(--wrong-text);
+      border: 1px solid var(--wrong-border);
+    }
+
+    .quiz-footer {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Results Screen */
+    .result-header {
+      text-align: center;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .score-big {
+      font-size: clamp(2.4rem, 8vw, 3.2rem);
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.1;
+      margin: 6px 0;
+    }
+
+    .result-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin: 18px 0 24px;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 800;
+      margin: 0 0 12px;
+    }
+
+    .topic-breakdown {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .topic-row {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+    }
+
+    .topic-row strong {
+      white-space: nowrap;
+      color: var(--primary);
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: var(--surface);
+    }
+
+    .review-item.is-wrong {
+      border-left: 4px solid var(--wrong-border);
+    }
+
+    .review-item.is-correct {
+      border-left: 4px solid var(--correct-border);
+    }
+
+    .review-q {
+      font-weight: 700;
+      font-size: 0.94rem;
+      margin: 0 0 8px;
+    }
+
+    .review-ans {
+      font-size: 0.88rem;
+      margin: 3px 0;
+    }
+
+    .review-ans.good {
+      color: var(--correct-text);
+      font-weight: 600;
+    }
+
+    .review-ans.bad {
+      color: var(--wrong-text);
+    }
+
+    .kbd-hint {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .card {
+        padding: 18px 15px;
+      }
+      .stats-grid {
+        gap: 8px;
+      }
+      .stat-num {
+        font-size: 1.15rem;
+      }
+      .kbd-hint {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- START SCREEN -->
+    <section id="start-screen" class="card">
+      <span class="hero-badge">CH4302 Revision</span>
+      <h1>CH4302</h1>
+      <p id="start-subtitle" class="subtitle">
+        Each quiz selects 50 random multiple-choice questions from the 194-question bank and reshuffles both question and option order every time you restart.
+      </p>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span class="stat-num" id="bank-count">194</span>
+          <span class="stat-label">Questions in Bank</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num" id="quiz-count">50</span>
+          <span class="stat-label">Per Quiz</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num" id="topic-count">7</span>
+          <span class="stat-label">Topics Covered</span>
+        </div>
+      </div>
+
+      <div class="mode-toggle">
+        <label for="instant-feedback">
+          Instant Answer Feedback
+          <small>Correct answers auto-advance; wrong answers pause for review (off = exam mode)</small>
+        </label>
+        <input id="instant-feedback" class="switch" type="checkbox" checked />
+      </div>
+
+      <button id="start-btn" class="btn btn-primary" type="button">
+        Start 50-Question Quiz
+      </button>
+    </section>
+
+    <!-- QUIZ SCREEN -->
+    <section id="quiz-screen" class="card hidden" aria-live="polite">
+      <div class="quiz-topbar">
+        <span class="progress-meta" id="progress-text">Question 1 of 50</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="score-pill" id="live-score">Score: 0</span>
+          <button id="quit-btn" class="btn btn-ghost" type="button">Reset</button>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+
+      <span id="question-topic" class="topic-tag">Topic</span>
+      <h2 id="question-text" class="question-text"></h2>
+
+      <div id="options-list" class="options-list"></div>
+
+      <div id="feedback-banner" class="feedback-banner hidden"></div>
+
+      <div class="quiz-footer">
+        <button id="next-btn" class="btn btn-primary" type="button" disabled>
+          Next Question
+        </button>
+      </div>
+      <div class="kbd-hint">Desktop shortcuts: press 1–4 to choose an answer, Enter for next question.</div>
+    </section>
+
+    <!-- RESULTS SCREEN -->
+    <section id="results-screen" class="card hidden">
+      <div class="result-header">
+        <span class="hero-badge">Quiz Complete</span>
+        <div id="final-score" class="score-big">0 / 50</div>
+        <p id="final-percent" class="subtitle" style="margin-bottom:0;"></p>
+      </div>
+
+      <div class="result-actions">
+        <button id="restart-btn" class="btn btn-primary" type="button">
+          Start New Quiz (50 Fresh Random Questions)
+        </button>
+        <button id="home-btn" class="btn btn-secondary" type="button">
+          Back to Start Screen
+        </button>
+      </div>
+
+      <h3 class="section-title">Performance by Topic</h3>
+      <div id="topic-breakdown" class="topic-breakdown"></div>
+
+      <h3 class="section-title">Question Review</h3>
+      <div class="filter-tabs">
+        <button id="tab-missed" class="tab-btn active" type="button">Missed Only</button>
+        <button id="tab-all" class="tab-btn" type="button">All 50 Questions</button>
+      </div>
+      <div id="review-list" class="review-list"></div>
+    </section>
+  </main>
+
+  <script>
+    const QUIZ_LENGTH = 50;
+
+    // 194 questions (no olefin/industrial-catalysis or calculation questions).
+    // Correct-answer positions: A(0): 49, B(1): 49, C(2): 48, D(3): 48
+    const QUESTION_BANK = [
+      // --- UV-Vis, Selection Rules & Charge Transfer (52) ---
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "Which wavenumber range defines the UV-Vis region, and which four electronic transition types can appear within it?",
+        options: [
+          "10,000–50,000 cm<sup>−1</sup>; ligand, counter-ion, charge-transfer, and ligand-field (d–d) transitions",
+          "400–4,000 cm<sup>−1</sup>; ligand, counter-ion, charge-transfer, and ligand-field (d–d) transitions",
+          "10,000–50,000 cm<sup>−1</sup>; vibrational, rotational, nuclear spin, and ligand-field (d–d) transitions",
+          "50,000–100,000 cm<sup>−1</sup>; ligand, core-electron, charge-transfer, and spin-orbit (d–d) transitions"
+        ],
+        answer: 0
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "Which statement correctly states the two selection rules governing d–d transition intensities in transition-metal complexes?",
+        options: [
+          "Laporte rule: Δl = 0 with parity retained (g ↔ g); Spin rule: ΔS = ±1 (one electron must flip spin)",
+          "Laporte rule: Δl = ±2 with parity flipped (u ↔ u); Spin rule: ΔS = 0 (unpaired electron count conserved)",
+          "Laporte rule: Δl = ±1 with parity flipped (g ↔ u); Spin rule: ΔS = 0 (no change in spin multiplicity)",
+          "Laporte rule: Δl = ±1 with parity retained (g ↔ g); Spin rule: ΔS = ±1/2 (half-integer spin change)"
+        ],
+        answer: 2
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "How does vibronic coupling relax the Laporte rule in octahedral complexes, and what happens to band intensity upon cooling?",
+        options: [
+          "Symmetric breathing vibrations invert the metal d orbitals; cooling sharpens bands and raises ε<sub>max</sub>",
+          "Spin–orbit coupling blends ligand p and metal s states; cooling slows relaxation and raises ε<sub>max</sub>",
+          "Symmetric stretching motions double Δ<sub>o</sub> transiently; cooling shifts transitions into the near-IR region",
+          "Unsymmetrical vibrations break the inversion centre; cooling reduces vibrations and lowers ε<sub>max</sub>"
+        ],
+        answer: 3
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "Why are d–d transitions in tetrahedral (T<sub>d</sub>) complexes far more intense than those in octahedral (O<sub>h</sub>) complexes?",
+        options: [
+          "T<sub>d</sub> lacks a centre of inversion and permits p–d mixing, relaxing Laporte (with Δ<sub>t</sub> = (4/9)Δ<sub>o</sub>)",
+          "T<sub>d</sub> possesses a centre of inversion that enhances g ↔ u transitions (with Δ<sub>t</sub> = (9/4)Δ<sub>o</sub>)",
+          "T<sub>d</sub> has larger ligand-field splitting (Δ<sub>t</sub> = 2Δ<sub>o</sub>), raising spin–orbit coupling into the allowed regime",
+          "T<sub>d</sub> converts all d–d excitations into charge-transfer bands via d–s mixing (with Δ<sub>t</sub> = (2/3)Δ<sub>o</sub>)"
+        ],
+        answer: 0
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "Why are spin-forbidden d–d absorption bands noticeably stronger in 2nd- and 3rd-row complexes than in 1st-row analogues?",
+        options: [
+          "Heavier metals possess weaker ligand fields (smaller Δ<sub>o</sub>), shifting bands below the Laporte threshold",
+          "Heavier metals have larger spin–orbit coupling (λ), which mixes spin states and relaxes the ΔS = 0 rule",
+          "Heavier metals have smaller ionic radii, increasing inter-electronic repulsion and Racah B values",
+          "Heavier metals adopt tetrahedral geometry preferentially, removing the centre of inversion in solution"
+        ],
+        answer: 1
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "Why are charge-transfer (CT) bands far more intense than d–d bands, and which conditions favour LMCT versus MLCT?",
+        options: [
+          "CT bands are spin-forbidden yet vibronic-allowed; LMCT needs low-OS metals + π* ligands, MLCT needs high-OS metals + halides",
+          "CT bands are Laporte-forbidden yet spin-allowed; LMCT needs π* acceptors + low-OS metals, MLCT needs high-OS metals + halides",
+          "CT bands are Laporte- and spin-allowed; LMCT uses high-OS metals + oxidisable ligands, MLCT uses low-OS metals + π* ligands",
+          "CT bands are Laporte- and spin-allowed; LMCT uses low-OS metals + CO/bipy ligands, MLCT uses high-OS metals + O<sup>2−</sup>/halides"
+        ],
+        answer: 2
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "In Russell–Saunders coupling, which priority order identifies the ground-state free-ion term symbol?",
+        options: [
+          "L–L &gt; S–S &gt; S–L: maximise total orbital angular momentum L first, then maximise spin multiplicity 2S+1",
+          "S–L &gt; S–S &gt; L–L: minimise total angular momentum J first, then maximise spin multiplicity 2S+1",
+          "L–L &gt; S–L &gt; S–S: maximise total orbital momentum L first, then minimise spin pairing across subshells",
+          "S–S &gt; L–L &gt; S–L: maximise unpaired electrons (highest 2S+1) first, then maximise orbital momentum L"
+        ],
+        answer: 3
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "Which sequence correctly lists the free-ion ground-state term symbols for d<sup>1</sup>, d<sup>2</sup>, d<sup>3</sup>, d<sup>4</sup>, and d<sup>5</sup> ions?",
+        options: [
+          "d<sup>1</sup>: <sup>2</sup>D; d<sup>2</sup>: <sup>3</sup>F; d<sup>3</sup>: <sup>4</sup>F; d<sup>4</sup>: <sup>5</sup>D; d<sup>5</sup>: <sup>6</sup>S",
+          "d<sup>1</sup>: <sup>2</sup>D; d<sup>2</sup>: <sup>3</sup>P; d<sup>3</sup>: <sup>4</sup>D; d<sup>4</sup>: <sup>5</sup>F; d<sup>5</sup>: <sup>6</sup>S",
+          "d<sup>1</sup>: <sup>2</sup>F; d<sup>2</sup>: <sup>3</sup>D; d<sup>3</sup>: <sup>4</sup>F; d<sup>4</sup>: <sup>5</sup>S; d<sup>5</sup>: <sup>6</sup>D",
+          "d<sup>1</sup>: <sup>2</sup>D; d<sup>2</sup>: <sup>3</sup>F; d<sup>3</sup>: <sup>4</sup>D; d<sup>4</sup>: <sup>5</sup>F; d<sup>5</sup>: <sup>6</sup>P"
+        ],
+        answer: 0
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "According to the hole formalism for weak-field splitting diagrams, which configurations share the same splitting pattern?",
+        options: [
+          "n holes match n electrons directly (d<sup>1</sup> ↔ d<sup>9</sup>), while T<sub>d</sub> matches O<sub>h</sub> and d<sup>n</sup> matches d<sup>n+2</sup>",
+          "n holes invert n electrons (d<sup>1</sup> ↔ d<sup>9</sup>; d<sup>2</sup> ↔ d<sup>8</sup>), T<sub>d</sub> inverts O<sub>h</sub>, and d<sup>n</sup> matches d<sup>n+5</sup>",
+          "n holes invert n electrons (d<sup>1</sup> ↔ d<sup>6</sup>; d<sup>2</sup> ↔ d<sup>7</sup>), T<sub>d</sub> matches O<sub>h</sub>, and d<sup>n</sup> matches d<sup>n+3</sup>",
+          "n holes invert n electrons (d<sup>1</sup> ↔ d<sup>8</sup>; d<sup>2</sup> ↔ d<sup>9</sup>), T<sub>d</sub> inverts O<sub>h</sub>, and d<sup>n</sup> matches d<sup>10−n</sup>"
+        ],
+        answer: 1
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "How many spin-allowed d–d transitions are expected for high-spin octahedral (a) d<sup>1</sup>, d<sup>4</sup>, d<sup>6</sup>, d<sup>9</sup>, (b) d<sup>2</sup>, d<sup>3</sup>, d<sup>7</sup>, d<sup>8</sup>, and (c) d<sup>5</sup>?",
+        options: [
+          "(a) 3 transitions; (b) 1 transition (E = Δ<sub>o</sub>); (c) 2 spin-allowed transitions",
+          "(a) 2 transitions; (b) 3 transitions (ν<sub>1</sub> = Δ<sub>o</sub>); (c) 1 spin-allowed transition",
+          "(a) 1 transition (E = Δ<sub>o</sub>); (b) 3 transitions; (c) 0 spin-allowed transitions",
+          "(a) 1 transition (E = Δ<sub>o</sub>); (b) 2 transitions; (c) 5 spin-allowed transitions"
+        ],
+        answer: 2
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "Why do octahedral d<sup>2</sup> and high-spin d<sup>7</sup> complexes frequently display only two clearly visible d–d absorption bands instead of three?",
+        options: [
+          "ν<sub>3</sub> is often hidden under a UV CT band, or in HS d<sup>7</sup> the <sup>4</sup>T<sub>1g</sub>(F) → <sup>4</sup>A<sub>2g</sub> band is a weak two-electron jump",
+          "ν<sub>1</sub> falls above 50,000 cm<sup>−1</sup> in the vacuum UV, while ν<sub>2</sub> and ν<sub>3</sub> coalesce into a single spin-forbidden band",
+          "Jahn–Teller distortion collapses the T<sub>2g</sub> and A<sub>2g</sub> excited states together, eliminating the highest-energy band",
+          "The <sup>4</sup>T<sub>1g</sub>(F) → <sup>4</sup>T<sub>2g</sub> band is spin-forbidden (ΔS = 1) and heavily suppressed at ambient temperature"
+        ],
+        answer: 0
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "What does the Racah parameter B measure, and what does a decrease in B upon complexation (β = B<sub>complex</sub>/B<sub>free</sub> &lt; 1) signify?",
+        options: [
+          "Spin–orbit coupling strength; a drop in B indicates a shift from covalent toward ionic metal–ligand bonding",
+          "Ligand-field splitting energy; a drop in B indicates contraction of metal d orbitals due to high positive charge",
+          "Inter-electronic repulsion; a drop in B (nephelauxetic effect) indicates d-cloud expansion from M–L covalency",
+          "Nuclear magnetic shielding; a drop in B indicates pairing of t<sub>2g</sub> electrons during a high- to low-spin crossover"
+        ],
+        answer: 2
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "How does the nephelauxetic series (decreasing β, rising covalency) compare with the spectrochemical series (increasing Δ<sub>o</sub>)?",
+        options: [
+          "Nephelauxetic: I<sup>−</sup> &gt; Br<sup>−</sup> &gt; Cl<sup>−</sup> &gt; H<sub>2</sub>O &gt; F<sup>−</sup>; spectrochemical: halides highest and CO/CN<sup>−</sup> lowest",
+          "Both series match closely, placing F<sup>−</sup> and H<sub>2</sub>O near the top for both covalency and Δ<sub>o</sub> splitting",
+          "Nephelauxetic: CN<sup>−</sup> &gt; CO &gt; F<sup>−</sup> &gt; I<sup>−</sup>; spectrochemical: σ-donating halides above π-acceptors",
+          "Nephelauxetic: F<sup>−</sup> &gt; H<sub>2</sub>O &gt; NH<sub>3</sub> &gt; Cl<sup>−</sup> &gt; CN<sup>−</sup> &gt; Br<sup>−</sup> &gt; I<sup>−</sup>; spectrochemical: CO/CN<sup>−</sup> highest, halides lowest"
+        ],
+        answer: 3
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "How do increasing the metal oxidation state and descending a d-block group (3d → 4d → 5d) affect Δ<sub>o</sub>?",
+        options: [
+          "Higher oxidation state increases Δ<sub>o</sub> (M<sup>3+</sup> &gt; M<sup>2+</sup>), and each row down increases Δ<sub>o</sub> by ~30–50%",
+          "Higher oxidation state decreases Δ<sub>o</sub> (M<sup>3+</sup> &lt; M<sup>2+</sup>), and each row down increases Δ<sub>o</sub> by ~30–50%",
+          "Higher oxidation state increases Δ<sub>o</sub> (M<sup>3+</sup> &gt; M<sup>2+</sup>), and each row down decreases Δ<sub>o</sub> by ~30–50%",
+          "Higher oxidation state leaves Δ<sub>o</sub> unchanged, while each row down doubles Δ<sub>o</sub> due to lanthanide contraction"
+        ],
+        answer: 0
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "As H<sub>2</sub>O ligands in [Ni(H<sub>2</sub>O)<sub>6</sub>]<sup>2+</sup> are replaced by NH<sub>3</sub> and then ethylenediamine (en), how do Δ<sub>o</sub> and complex colour shift?",
+        options: [
+          "Δ<sub>o</sub> decreases, shifting absorption to longer λ: green → violet → blue as ligands become weaker-field",
+          "Δ<sub>o</sub> increases, shifting absorption to higher energy: green (H<sub>2</sub>O) → blue (NH<sub>3</sub>) → violet (en)",
+          "Δ<sub>o</sub> increases, shifting absorption to lower energy: violet (H<sub>2</sub>O) → blue (NH<sub>3</sub>) → green (en)",
+          "Δ<sub>o</sub> remains nearly constant, shifting colour via π-back-donation: blue (H<sub>2</sub>O) → green (NH<sub>3</sub>) → violet (en)"
+        ],
+        answer: 1
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "Which comparison accurately distinguishes Orgel diagrams from Tanabe–Sugano diagrams?",
+        options: [
+          "Orgel: quantitative (E/B vs Δ/B), includes LS states; Tanabe–Sugano: qualitative, HS states, omits spin-forbidden lines",
+          "Orgel: covers d<sup>1</sup>–d<sup>9</sup> including spin-flip lines; Tanabe–Sugano: plotted mainly for O<sub>h</sub> d<sup>2</sup> and d<sup>8</sup> ions",
+          "Orgel: qualitative, HS, no spin-forbidden states; Tanabe–Sugano: quantitative (E/B vs Δ/B), HS/LS and spin-forbidden",
+          "Orgel: plots ν<sub>1</sub>/ν<sub>2</sub> versus β to measure covalency; Tanabe–Sugano: plots μ<sub>eff</sub> versus kT/λ across temperature"
+        ],
+        answer: 2
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "What does the non-crossing rule state for lines plotted on a Tanabe–Sugano diagram?",
+        options: [
+          "A high-spin ground state stays below low-spin terms, even when Δ/B exceeds the electron-pairing energy P",
+          "Excited states derived from different free-ion terms (F and P) cannot share the same symmetry label in O<sub>h</sub>",
+          "Spin-forbidden lines remain horizontal across Δ/B and avoid approaching spin-allowed excited terms at high Δ/B",
+          "States of matching spin and symmetry (e.g., <sup>3</sup>T<sub>1g</sub>(F) and <sup>3</sup>T<sub>1g</sub>(P)) mix and curve apart instead"
+        ],
+        answer: 3
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "Why are the UV-Vis bands of high-spin d<sup>5</sup> [Mn(H<sub>2</sub>O)<sub>6</sub>]<sup>2+</sup> simultaneously very weak and very sharp?",
+        options: [
+          "Doubly forbidden (spin + Laporte): weak; spin-flip lines parallel <sup>6</sup>A<sub>1g</sub> (Δ<sub>o</sub>-independent): sharp",
+          "Laporte-forbidden: weak; strong Jahn–Teller distortion locks the excited potential surface: sharp",
+          "Spin-allowed yet CT-coupled: weak; vibronic coupling narrows the vibrational band envelope: sharp",
+          "Doubly forbidden: weak; steep slope dependence on Δ<sub>o</sub> narrows vibrational transitions: sharp"
+        ],
+        answer: 0
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "In an O<sub>h</sub> d<sup>8</sup> [NiL<sub>6</sub>]<sup>2+</sup> spectrum, what governs the intensity and sharpness of the weak fourth peak (<sup>3</sup>A<sub>2g</sub> → <sup>1</sup>E<sub>g</sub>)?",
+        options: [
+          "Intensity increases with higher temperature via vibronic coupling; sharpness rises when the line depends strongly on Δ<sub>o</sub>",
+          "Intensity rises when <sup>1</sup>E<sub>g</sub> mixes with <sup>3</sup>T<sub>1g</sub>(F); sharp if parallel to ground state, broad if Δ<sub>o</sub>-dependent",
+          "Intensity drops when <sup>1</sup>E<sub>g</sub> nears <sup>3</sup>T<sub>1g</sub>(F) (non-crossing); sharpness arises mainly from low-temperature freezing",
+          "Intensity depends mainly on the Racah C/B ratio; sharpness increases when <sup>1</sup>E<sub>g</sub> crosses <sup>3</sup>T<sub>2g</sub> at strong fields"
+        ],
+        answer: 1
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "Why do octahedral d<sup>9</sup> (Cu<sup>2+</sup>), high-spin d<sup>4</sup>, and low-spin d<sup>7</sup> complexes show asymmetric or shouldered d–d bands?",
+        options: [
+          "Unsymmetrical t<sub>2g</sub> filling produces strong spin–orbit coupling that splits the ground state by several thousand cm<sup>−1</sup>",
+          "Low-energy LMCT bands overlap the visible region whenever metal oxidation states exceed +1 in aqueous solution",
+          "Jahn–Teller distortion from unsymmetrical e<sub>g</sub> filling splits the d-levels, producing overlapping transitions",
+          "Rapid ligand exchange between axial and equatorial sites creates distinct cis/trans geometric isomers in solution"
+        ],
+        answer: 2
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "Why are square planar d<sup>8</sup> complexes favoured at large Δ<sub>o</sub>, and which single d–d band is typically observed at 450–650 nm?",
+        options: [
+          "Square-planar LFSE beats pairing (Δ<sub>sp</sub> = −2.4Δ<sub>o</sub> + P); band is d<sub>xy</sub> → d<sub>x<sup>2</sup>−y<sup>2</sup></sub>",
+          "Square-planar geometry cuts pairing energy (Δ<sub>sp</sub> = −1.2Δ<sub>o</sub>); band is d<sub>z<sup>2</sup></sub> → d<sub>xy</sub>",
+          "Large Δ<sub>o</sub> lowers d<sub>x<sup>2</sup>−y<sup>2</sup></sub> below d<sub>xy</sub> (triplet state); band is d<sub>xz</sub> → d<sub>yz</sub>",
+          "Large Δ<sub>o</sub> eases axial ligand repulsion (Δ<sub>sp</sub> = −0.6Δ<sub>o</sub>); band is d<sub>z<sup>2</sup></sub> → d<sub>x<sup>2</sup>−y<sup>2</sup></sub>"
+        ],
+        answer: 0
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "Why does one of the three expected d–d bands of a tetrahedral complex often appear in the IR region rather than the UV-Vis region?",
+        options: [
+          "Δ<sub>t</sub> = (9/4)Δ<sub>o</sub> is large, so the highest-energy transition is pushed into the vacuum-UV",
+          "T<sub>d</sub> d–d bands are Laporte-forbidden, so only a weaker IR band can be detected at all",
+          "Ligand vibrations absorb strongly, so the lowest-energy d–d band is hidden beneath them in the IR",
+          "Δ<sub>t</sub> = (4/9)Δ<sub>o</sub> is small, so the lowest-energy transition is pushed into the near-IR"
+        ],
+        answer: 3
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "In terms of Racah parameters, how are the energy gaps between d-electron states described?",
+        options: [
+          "Same-multiplicity gaps depend on C alone; different-multiplicity gaps depend on B alone",
+          "Same-multiplicity gaps are often a multiple of B alone; different-multiplicity gaps are sums of multiples of B and C",
+          "All gaps depend only on B, because C does not describe d-electron repulsion in any state",
+          "Same-multiplicity gaps depend on Δ alone; different-multiplicity gaps are a sum of B and Δ"
+        ],
+        answer: 1
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "On an Orgel or Tanabe–Sugano diagram, how can you tell whether a d–d band will be sharp or broad?",
+        options: [
+          "A line rising steeply with Δ gives a sharp band, as vibrations cannot affect it; parallel lines give broad bands",
+          "Spin-allowed transitions always give sharp bands and spin-forbidden transitions always give broad bands",
+          "Bands are sharp when two term lines cross on the diagram and broad when they stay separated",
+          "A line running near-parallel to the ground state (gap independent of Δ) gives a sharp band; a gap that changes with Δ gives a broad band"
+        ],
+        answer: 3
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "What does overlap (mixing) between two term lines on a Tanabe–Sugano diagram imply for the spectrum?",
+        options: [
+          "The states are fully degenerate, so their two transitions merge into one band of double intensity",
+          "The states share some character, so unexpected extra transitions can gain intensity and appear",
+          "The states have swapped spin multiplicity, so the transition becomes fully spin-allowed",
+          "The states are both Laporte-forbidden, so both transitions disappear from the spectrum"
+        ],
+        answer: 1
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "As Δ increases for an octahedral d<sup>6</sup> complex, what happens to the ground state and the available transitions?",
+        options: [
+          "The ground state stays <sup>5</sup>T<sub>2g</sub>, but its single spin-allowed band shifts to higher energy",
+          "The ground state changes to <sup>3</sup>A<sub>2g</sub>, giving three spin-allowed bands identical to those of d<sup>8</sup>",
+          "The ground state changes to <sup>6</sup>A<sub>1g</sub>, so all transitions become very weak and sharp",
+          "The ground state changes from <sup>5</sup>T<sub>2g</sub> to <sup>1</sup>A<sub>1g</sub>, adding one spin-forbidden band (to <sup>3</sup>T<sub>1g</sub>) and two spin-allowed bands (to <sup>1</sup>T<sub>1g</sub> and <sup>1</sup>T<sub>2g</sub>)"
+        ],
+        answer: 3
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "Why do bipy complexes of low-oxidation-state metals show intense colours?",
+        options: [
+          "Metal-to-ligand charge transfer (MLCT): an electron moves from a filled metal d orbital into bipy π*, a transition that is Laporte- and spin-allowed",
+          "Ligand-to-metal charge transfer (LMCT) from bipy into empty metal d orbitals, which is Laporte-forbidden but spin-allowed",
+          "Spin-forbidden d–d transitions, which are strongly enhanced by the chelate ring",
+          "Vibronic coupling of d–d bands, which is strongest for chelating N-donor ligands"
+        ],
+        answer: 0
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "What is the spin-allowed d–d transition of an octahedral d<sup>1</sup> complex, and what is its energy?",
+        options: [
+          "<sup>2</sup>E<sub>g</sub> → <sup>2</sup>T<sub>2g</sub>, with energy equal to Δ<sub>o</sub>",
+          "<sup>2</sup>T<sub>2g</sub> → <sup>2</sup>E<sub>g</sub>, with energy equal to Δ<sub>o</sub>",
+          "<sup>2</sup>T<sub>2g</sub> → <sup>2</sup>E<sub>g</sub>, with energy equal to Δ<sub>t</sub> = (4/9)Δ<sub>o</sub>",
+          "<sup>2</sup>T<sub>1g</sub> → <sup>2</sup>T<sub>2g</sub>, with energy equal to 2Δ<sub>o</sub>"
+        ],
+        answer: 1
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "What is the spin-allowed d–d transition of an octahedral d<sup>9</sup> complex such as Cu(II), and why?",
+        options: [
+          "<sup>2</sup>T<sub>2g</sub> → <sup>2</sup>E<sub>g</sub>, with energy Δ<sub>o</sub>; d<sup>9</sup> has the same ordering as d<sup>1</sup>",
+          "<sup>2</sup>E<sub>g</sub> → <sup>2</sup>T<sub>2g</sub>, with energy 2Δ<sub>o</sub>; two holes double the splitting",
+          "<sup>2</sup>E<sub>g</sub> → <sup>2</sup>T<sub>2g</sub>, with energy Δ<sub>o</sub>; by hole formalism d<sup>9</sup> is the inverse of d<sup>1</sup>",
+          "<sup>3</sup>A<sub>2g</sub> → <sup>3</sup>T<sub>2g</sub>, with energy Δ<sub>o</sub>; d<sup>9</sup> matches d<sup>8</sup>"
+        ],
+        answer: 2
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "What are the single spin-allowed transitions of high-spin octahedral d<sup>4</sup> and d<sup>6</sup> complexes?",
+        options: [
+          "d<sup>4</sup>: <sup>5</sup>T<sub>2g</sub> → <sup>5</sup>E<sub>g</sub>; d<sup>6</sup>: <sup>5</sup>E<sub>g</sub> → <sup>5</sup>T<sub>2g</sub>; both with energy Δ<sub>o</sub>",
+          "d<sup>4</sup> and d<sup>6</sup>: <sup>5</sup>A<sub>1g</sub> → <sup>5</sup>T<sub>2g</sub>; both with energy 2Δ<sub>o</sub>",
+          "Neither has a spin-allowed transition, as both are high-spin",
+          "d<sup>4</sup>: <sup>5</sup>E<sub>g</sub> → <sup>5</sup>T<sub>2g</sub>; d<sup>6</sup>: <sup>5</sup>T<sub>2g</sub> → <sup>5</sup>E<sub>g</sub>; both with energy Δ<sub>o</sub>"
+        ],
+        answer: 3
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "What is the spin-allowed d–d transition of a tetrahedral d<sup>1</sup> complex, and what is its energy?",
+        options: [
+          "<sup>2</sup>E → <sup>2</sup>T<sub>2</sub>, with energy Δ<sub>t</sub> = (4/9)Δ<sub>o</sub>",
+          "<sup>2</sup>T<sub>2</sub> → <sup>2</sup>E, with energy Δ<sub>t</sub> = (4/9)Δ<sub>o</sub>",
+          "<sup>2</sup>E → <sup>2</sup>T<sub>2</sub>, with energy Δ<sub>t</sub> = (9/4)Δ<sub>o</sub>",
+          "<sup>2</sup>T<sub>2g</sub> → <sup>2</sup>E<sub>g</sub>, with energy Δ<sub>o</sub>"
+        ],
+        answer: 0
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "What is the spin-allowed d–d transition of a tetrahedral d<sup>9</sup> complex?",
+        options: [
+          "<sup>2</sup>E → <sup>2</sup>T<sub>2</sub>, with energy Δ<sub>t</sub>; d<sup>9</sup> has the same pattern as tetrahedral d<sup>1</sup>",
+          "<sup>2</sup>T<sub>2</sub> → <sup>2</sup>E, with energy Δ<sub>t</sub>; tetrahedral inverts octahedral, and d<sup>9</sup> inverts d<sup>1</sup>",
+          "<sup>2</sup>T<sub>2g</sub> → <sup>2</sup>E<sub>g</sub>, with energy Δ<sub>o</sub>; tetrahedral and octahedral patterns are identical",
+          "No spin-allowed transition, as a full e set blocks all d–d excitation"
+        ],
+        answer: 1
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "Which transition is the lowest-energy band of a tetrahedral d<sup>7</sup> complex such as Co(II), and what does its energy equal?",
+        options: [
+          "<sup>4</sup>T<sub>2</sub> → <sup>4</sup>A<sub>2</sub>, with energy Δ<sub>t</sub> (often in the near-IR)",
+          "<sup>4</sup>A<sub>2</sub> → <sup>4</sup>T<sub>1</sub>(P), with energy Δ<sub>t</sub> (always in the visible)",
+          "<sup>4</sup>A<sub>2</sub> → <sup>4</sup>T<sub>2</sub>, with energy Δ<sub>t</sub> (often in the near-IR)",
+          "<sup>4</sup>A<sub>2g</sub> → <sup>4</sup>T<sub>2g</sub>, with energy Δ<sub>o</sub>"
+        ],
+        answer: 2
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "Which transition does a high-spin tetrahedral d<sup>6</sup> complex show, and why does it resemble tetrahedral d<sup>1</sup>?",
+        options: [
+          "<sup>5</sup>T<sub>2</sub> → <sup>5</sup>E, with energy Δ<sub>t</sub>; d<sup>6</sup> is the inverse of d<sup>1</sup>",
+          "<sup>5</sup>A<sub>1</sub> → <sup>5</sup>T<sub>2</sub>, with energy 2Δ<sub>t</sub>; d<sup>6</sup> matches d<sup>5</sup>",
+          "No transition, as high-spin d<sup>6</sup> has no spin-allowed band",
+          "<sup>5</sup>E → <sup>5</sup>T<sub>2</sub>, with energy Δ<sub>t</sub>; d<sup>n</sup> and d<sup>n+5</sup> have the same splitting pattern"
+        ],
+        answer: 3
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "What are the ground state and the lowest-energy spin-allowed transition of octahedral d<sup>3</sup> (e.g. Cr(III)), and what is its energy?",
+        options: [
+          "Ground state <sup>4</sup>A<sub>2g</sub>; <sup>4</sup>A<sub>2g</sub> → <sup>4</sup>T<sub>2g</sub> equals Δ<sub>o</sub> directly",
+          "Ground state <sup>4</sup>T<sub>1g</sub>(F); <sup>4</sup>T<sub>1g</sub>(F) → <sup>4</sup>T<sub>2g</sub> equals Δ<sub>o</sub> directly",
+          "Ground state <sup>4</sup>A<sub>2g</sub>; <sup>4</sup>A<sub>2g</sub> → <sup>4</sup>T<sub>2g</sub> equals Δ<sub>o</sub> + 15B",
+          "Ground state <sup>4</sup>T<sub>2g</sub>; <sup>4</sup>T<sub>2g</sub> → <sup>4</sup>A<sub>2g</sub> equals Δ<sub>o</sub> directly"
+        ],
+        answer: 0
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "What are the ground state and the lowest-energy spin-allowed transition of octahedral d<sup>8</sup> (e.g. Ni(II)), and what is its energy?",
+        options: [
+          "Ground state <sup>3</sup>T<sub>1g</sub>(F); <sup>3</sup>T<sub>1g</sub>(F) → <sup>3</sup>T<sub>2g</sub> equals Δ<sub>o</sub> directly",
+          "Ground state <sup>3</sup>A<sub>2g</sub>; <sup>3</sup>A<sub>2g</sub> → <sup>3</sup>T<sub>2g</sub> equals Δ<sub>o</sub> directly",
+          "Ground state <sup>3</sup>A<sub>2g</sub>; <sup>3</sup>A<sub>2g</sub> → <sup>3</sup>T<sub>1g</sub>(P) equals Δ<sub>o</sub> directly",
+          "Ground state <sup>3</sup>A<sub>2g</sub>; <sup>3</sup>A<sub>2g</sub> → <sup>3</sup>T<sub>2g</sub> equals Δ<sub>t</sub> = (4/9)Δ<sub>o</sub>"
+        ],
+        answer: 1
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "Which three spin-allowed transitions does octahedral d<sup>2</sup> show?",
+        options: [
+          "<sup>3</sup>A<sub>2g</sub> → <sup>3</sup>T<sub>2g</sub>, → <sup>3</sup>T<sub>1g</sub>(F) and → <sup>3</sup>T<sub>1g</sub>(P)",
+          "<sup>3</sup>T<sub>2g</sub> → <sup>3</sup>E<sub>g</sub>, → <sup>3</sup>T<sub>1g</sub>(P) and → <sup>3</sup>A<sub>2g</sub>",
+          "<sup>3</sup>T<sub>1g</sub>(F) → <sup>3</sup>T<sub>2g</sub>, → <sup>3</sup>T<sub>1g</sub>(P) and → <sup>3</sup>A<sub>2g</sub>",
+          "Only <sup>3</sup>T<sub>1g</sub>(F) → <sup>3</sup>E<sub>g</sub>, as for d<sup>1</sup>"
+        ],
+        answer: 2
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "For octahedral d<sup>2</sup> or d<sup>7</sup>, what does the energy difference between the A<sub>2g</sub> band and the T<sub>2g</sub> band (ν<sub>3</sub> − ν<sub>1</sub> in the notes' labelling) equal?",
+        options: [
+          "Δ<sub>t</sub> = (4/9)Δ<sub>o</sub>",
+          "15B",
+          "16B",
+          "Δ<sub>o</sub>"
+        ],
+        answer: 3
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "Which pair of octahedral configurations shares the same ground-state term and the same three-band pattern?",
+        options: [
+          "d<sup>2</sup> and d<sup>7</sup> both have a T<sub>1g</sub>(F) ground state; d<sup>3</sup> and d<sup>8</sup> both have an A<sub>2g</sub> ground state",
+          "d<sup>2</sup> and d<sup>8</sup> both have a T<sub>1g</sub>(F) ground state; d<sup>3</sup> and d<sup>7</sup> both have an A<sub>2g</sub> ground state",
+          "d<sup>2</sup> and d<sup>3</sup> both have an A<sub>2g</sub> ground state; d<sup>7</sup> and d<sup>8</sup> both have a T<sub>1g</sub>(F) ground state",
+          "d<sup>2</sup> and d<sup>7</sup> both have an A<sub>2g</sub> ground state; d<sup>3</sup> and d<sup>8</sup> both have a T<sub>1g</sub>(F) ground state"
+        ],
+        answer: 0
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "Why is the lowest-energy band of octahedral d<sup>3</sup>/d<sup>8</sup> exactly Δ<sub>o</sub>, but not that of d<sup>2</sup>/d<sup>7</sup>?",
+        options: [
+          "d<sup>2</sup>/d<sup>7</sup> are high-spin whereas d<sup>3</sup>/d<sup>8</sup> are low-spin, so only the latter obey the Δ<sub>o</sub> rule",
+          "For d<sup>2</sup>/d<sup>7</sup> the T<sub>1g</sub>(F) and T<sub>1g</sub>(P) states mix, so ν<sub>1</sub> also depends on B; d<sup>3</sup>/d<sup>8</sup> have an A<sub>2g</sub> ground state that does not mix",
+          "d<sup>2</sup>/d<sup>7</sup> bands are Laporte-allowed, which shifts them away from Δ<sub>o</sub>",
+          "d<sup>2</sup>/d<sup>7</sup> have a Jahn–Teller distortion that doubles the splitting"
+        ],
+        answer: 1
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "Which transitions occur for a low-spin octahedral d<sup>6</sup> complex?",
+        options: [
+          "Spin-allowed <sup>5</sup>T<sub>2g</sub> → <sup>5</sup>E<sub>g</sub> only, equal to Δ<sub>o</sub>",
+          "Spin-allowed <sup>3</sup>A<sub>2g</sub> → <sup>3</sup>T<sub>2g</sub> and → <sup>3</sup>T<sub>1g</sub>, as for d<sup>8</sup>",
+          "Spin-allowed <sup>1</sup>A<sub>1g</sub> → <sup>1</sup>T<sub>1g</sub> and → <sup>1</sup>T<sub>2g</sub>, plus a weak spin-forbidden <sup>1</sup>A<sub>1g</sub> → <sup>3</sup>T<sub>1g</sub>",
+          "Only spin-forbidden bands, as every excited state has a different spin"
+        ],
+        answer: 2
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "For low-spin octahedral d<sup>6</sup>, what does the energy difference between the two spin-allowed bands equal?",
+        options: [
+          "Δ<sub>o</sub>, since the bands are Δ − C and 2Δ − C",
+          "16C, since the bands are Δ − B and Δ + 16C − B",
+          "4B, since the bands are Δ − 4B and Δ + 4B",
+          "16B, since the bands are Δ − C and Δ + 16B − C"
+        ],
+        answer: 3
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "How many spin-allowed d–d bands do high-spin and low-spin octahedral d<sup>6</sup> complexes show?",
+        options: [
+          "High-spin: one (<sup>5</sup>T<sub>2g</sub> → <sup>5</sup>E<sub>g</sub>, Δ<sub>o</sub>); low-spin: two (to <sup>1</sup>T<sub>1g</sub> and <sup>1</sup>T<sub>2g</sub>)",
+          "High-spin: two; low-spin: one",
+          "High-spin: three; low-spin: three",
+          "High-spin: none; low-spin: one"
+        ],
+        answer: 0
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "What are the ground term and excited terms of high-spin octahedral d<sup>5</sup>, and what does this mean for its spectrum?",
+        options: [
+          "Ground state <sup>6</sup>A<sub>1g</sub>; the excited <sup>6</sup>T<sub>2g</sub> state gives a single strong spin-allowed band equal to Δ<sub>o</sub>",
+          "Ground state <sup>6</sup>A<sub>1g</sub> (the only sextet); all excited states are quartets or doublets, so every band is spin-forbidden",
+          "Ground state <sup>5</sup>T<sub>2g</sub>; the excited <sup>5</sup>E<sub>g</sub> state gives a single spin-allowed band equal to Δ<sub>o</sub>",
+          "Ground state <sup>4</sup>A<sub>2g</sub>; three spin-allowed bands appear, as for d<sup>3</sup>"
+        ],
+        answer: 1
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "Which transitions are observed for high-spin octahedral d<sup>5</sup> [Mn(H<sub>2</sub>O)<sub>6</sub>]<sup>2+</sup>, and why are the bands so weak?",
+        options: [
+          "<sup>6</sup>A<sub>1g</sub> → <sup>6</sup>T<sub>1g</sub> and <sup>6</sup>T<sub>2g</sub>; each is spin-allowed but Laporte-forbidden",
+          "<sup>5</sup>T<sub>2g</sub> → <sup>5</sup>E<sub>g</sub> only; it is weak because Δ<sub>o</sub> is small",
+          "<sup>6</sup>A<sub>1g</sub> → <sup>4</sup>T<sub>1g</sub>, <sup>4</sup>T<sub>2g</sub>, <sup>4</sup>E<sub>g</sub>/<sup>4</sup>A<sub>1g</sub> and others; each changes spin (and is Laporte-forbidden)",
+          "<sup>6</sup>A<sub>1g</sub> → <sup>6</sup>E<sub>g</sub> only; it is weak because it is a two-electron jump"
+        ],
+        answer: 2
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "What are the energies of the two spin-allowed bands of a low-spin octahedral d<sup>6</sup> complex?",
+        options: [
+          "<sup>1</sup>A<sub>1g</sub> → <sup>1</sup>T<sub>1g</sub> is Δ + 16B − C; <sup>1</sup>A<sub>1g</sub> → <sup>1</sup>T<sub>2g</sub> is Δ − C",
+          "<sup>1</sup>A<sub>1g</sub> → <sup>1</sup>T<sub>1g</sub> is Δ; <sup>1</sup>A<sub>1g</sub> → <sup>1</sup>T<sub>2g</sub> is Δ + 16B",
+          "<sup>1</sup>A<sub>1g</sub> → <sup>1</sup>T<sub>1g</sub> is Δ − 16B; <sup>1</sup>A<sub>1g</sub> → <sup>1</sup>T<sub>2g</sub> is Δ + C",
+          "<sup>1</sup>A<sub>1g</sub> → <sup>1</sup>T<sub>1g</sub> is Δ − C; <sup>1</sup>A<sub>1g</sub> → <sup>1</sup>T<sub>2g</sub> is Δ + 16B − C"
+        ],
+        answer: 3
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "Why are the d–d bands of high-spin d<sup>5</sup> [Mn(H<sub>2</sub>O)<sub>6</sub>]<sup>2+</sup> so sharp?",
+        options: [
+          "On a Tanabe–Sugano/Orgel diagram the quartet excited-state lines run near-parallel to the <sup>6</sup>A<sub>1g</sub> ground state, so the gap is independent of Δ and vibrations do not broaden the band",
+          "The bands are Laporte-allowed, so vibronic coupling narrows them",
+          "The excited-state lines rise steeply with Δ, so vibrations average out and the bands narrow",
+          "The bands are spin-allowed, so the transitions are short-lived and well defined"
+        ],
+        answer: 0
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "Which band of [Mn(H<sub>2</sub>O)<sub>6</sub>]<sup>2+</sup> is expected to be the narrowest, and why?",
+        options: [
+          "<sup>6</sup>A<sub>1g</sub> → <sup>4</sup>T<sub>1g</sub> (~18,900 cm<sup>−1</sup>), as its energy is independent of Δ",
+          "<sup>6</sup>A<sub>1g</sub> → <sup>4</sup>A<sub>1g</sub>/<sup>4</sup>E<sub>g</sub>(G) (~25,000 cm<sup>−1</sup>), as these states' energies depend on B and C but not on Δ",
+          "<sup>6</sup>A<sub>1g</sub> → <sup>4</sup>T<sub>2g</sub>(D) (~28,000 cm<sup>−1</sup>), as it is the only spin-allowed band",
+          "None; all the bands are equally broad because all are doubly forbidden"
+        ],
+        answer: 1
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "Which diagram explains the position and width of d–d bands, and which describes how μ<sub>eff</sub> varies with temperature?",
+        options: [
+          "The Kotani plot explains band positions and widths; Orgel/Tanabe–Sugano diagrams describe T-dependent magnetism",
+          "The Kotani plot explains both band widths and T-dependent magnetism",
+          "Orgel/Tanabe–Sugano diagrams explain band positions and widths; the Kotani plot (μ<sub>eff</sub> vs kT/λ) describes T-dependent magnetism",
+          "Orgel/Tanabe–Sugano diagrams explain both band widths and T-dependent magnetism"
+        ],
+        answer: 2
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "Two spin-allowed bands of low-spin octahedral d<sup>6</sup> give Δ − C and Δ + 16B − C. Why must an assumption about C be made to find Δ and B?",
+        options: [
+          "There are two unknowns (Δ and B) but three band energies, so the extra band is discarded",
+          "C is zero in a complex, so it only needs to be ignored",
+          "C cannot be linked to B, so the spin-forbidden band must always be measured as well",
+          "There are three unknowns (Δ, B and C) but only two band energies, so C is assumed to be about 4B"
+        ],
+        answer: 3
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "For low-spin octahedral d<sup>6</sup> with the assumption C ≈ 4B, how are B and Δ obtained from the two spin-allowed bands (ν<sub>1</sub> lower, ν<sub>2</sub> higher)?",
+        options: [
+          "B = (ν<sub>2</sub> − ν<sub>1</sub>)/16, then Δ = ν<sub>1</sub> + 4B",
+          "B = (ν<sub>2</sub> − ν<sub>1</sub>)/4, then Δ = ν<sub>1</sub> + 16B",
+          "B = (ν<sub>2</sub> − ν<sub>1</sub>)/16, then Δ = ν<sub>1</sub> − 4B",
+          "B = ν<sub>1</sub>/16, then Δ = ν<sub>2</sub> + 4B"
+        ],
+        answer: 0
+      },
+      {
+        topic: "UV-Vis, Selection Rules & Charge Transfer",
+        q: "Why does the assumption C ≈ 4B only appear for low-spin d<sup>6</sup> and not for d<sup>3</sup> or d<sup>8</sup> band analysis?",
+        options: [
+          "Low-spin d<sup>6</sup> is the only configuration where Racah B is zero, so C must replace it",
+          "Low-spin d<sup>6</sup> bands are between states of the same multiplicity from a ground state whose energy contains C, so C remains in both band energies",
+          "d<sup>3</sup> and d<sup>8</sup> bands are spin-forbidden, so Racah parameters do not apply to them",
+          "The assumption is needed for every configuration, but is only stated for low-spin d<sup>6</sup>"
+        ],
+        answer: 1
+      },
+      // --- Dilute Magnetism & Splitting Diagrams (47) ---
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "What defines a magnetically dilute complex, and which formula gives its spin-only magnetic moment μ<sub>SO</sub>?",
+        options: [
+          "Metal centres couple weakly via bridging ligands; μ<sub>SO</sub> = √(2S(S+1)) = √(n(n+1)) BM",
+          "Paramagnetic centres are isolated/non-interacting; μ<sub>SO</sub> = √(4S(S+1)) = √(n(n+2)) BM",
+          "Paramagnetic centres are dilute in non-polar solvent; μ<sub>SO</sub> = 2√(S(S+2)) = √(n(n+4)) BM",
+          "Metal centres contain paired core electrons; μ<sub>SO</sub> = √(L(L+1) + 4S(S+1)) BM"
+        ],
+        answer: 1
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "Which list gives the exact spin-only magnetic moments (μ<sub>SO</sub>, in BM) for n = 1, 2, 3, 4, and 5 unpaired electrons?",
+        options: [
+          "1: 1.41; 2: 2.45; 3: 3.46; 4: 4.47; 5: 5.48 BM",
+          "1: 1.73; 2: 2.90; 3: 3.92; 4: 4.83; 5: 5.87 BM",
+          "1: 1.73; 2: 2.83; 3: 3.87; 4: 4.90; 5: 5.92 BM",
+          "1: 1.95; 2: 2.83; 3: 3.74; 4: 4.69; 5: 5.92 BM"
+        ],
+        answer: 2
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "What orbital condition produces a first-order orbital contribution to μ<sub>eff</sub>, and which O<sub>h</sub> orbital set satisfies it?",
+        options: [
+          "Electron rotates between degenerate orbitals of identical shape; unsymmetrical t<sub>2g</sub> qualifies",
+          "Electron jumps between orthogonal sets via ligand mixing; unsymmetrical e<sub>g</sub> qualifies in O<sub>h</sub>",
+          "Electron occupies a half-filled subshell at max spin; both t<sub>2g</sub><sup>3</sup> and e<sub>g</sub><sup>2</sup> qualify in O<sub>h</sub>",
+          "Two electrons pair in one orbital to conserve L; symmetrical t<sub>2g</sub><sup>6</sup> qualifies in O<sub>h</sub>"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "Which octahedral configurations exhibit temperature-dependent μ<sub>eff</sub>, and what is the physical origin?",
+        options: [
+          "A and E ground states (d<sup>3</sup>, HS d<sup>5</sup>, d<sup>8</sup>, d<sup>9</sup>); Jahn–Teller distortion freezes populations as T drops",
+          "T ground states (d<sup>1</sup>, d<sup>2</sup>, HS d<sup>6</sup>, HS d<sup>7</sup>, LS d<sup>4</sup>, LS d<sup>5</sup>); spin–orbit splitting is ~kT so populations vary with T",
+          "All high-spin d<sup>4</sup>–d<sup>8</sup> configurations; thermal pairing into t<sub>2g</sub> changes the number of unpaired electrons continuously",
+          "A<sub>2g</sub> ground states (d<sup>3</sup>, d<sup>8</sup>); first-order orbital momentum rises linearly with kT/λ across temperature"
+        ],
+        answer: 1
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "Why do O<sub>h</sub> A and E ground states have temperature-independent μ<sub>eff</sub> that can still deviate slightly from μ<sub>SO</sub>?",
+        options: [
+          "Unsymmetrical e<sub>g</sub> gives a first-order term: μ<sub>eff</sub> = μ<sub>SO</sub>(1 − αΔ/λ), α = 4 for E and 2 for A<sub>2</sub>",
+          "Thermal population of the upper T state gives μ<sub>eff</sub> = μ<sub>SO</sub>(1 + αkT/Δ), α = 4 for A<sub>2</sub> and 2 for E",
+          "Second-order mixing with a higher T state gives μ<sub>eff</sub> = μ<sub>SO</sub>(1 − αλ/Δ), α = 4 for A<sub>2</sub> and 2 for E",
+          "Ligand-field covalency adds constant TIP: μ<sub>eff</sub> = μ<sub>SO</sub>(1 + αβ/Δ), independent of the sign of λ"
+        ],
+        answer: 2
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "For O<sub>h</sub> A and E ground states, how does the sign of the spin–orbit coupling constant λ shift μ<sub>eff</sub> relative to μ<sub>SO</sub>?",
+        options: [
+          "d<sup>1</sup>–d<sup>4</sup> have λ &lt; 0 so μ<sub>eff</sub> &lt; μ<sub>SO</sub>; d<sup>6</sup>–d<sup>9</sup> have λ &gt; 0 so μ<sub>eff</sub> &gt; μ<sub>SO</sub>",
+          "d<sup>1</sup>–d<sup>4</sup> have λ &gt; 0 so μ<sub>eff</sub> &gt; μ<sub>SO</sub>; d<sup>6</sup>–d<sup>9</sup> have λ &lt; 0 so μ<sub>eff</sub> &lt; μ<sub>SO</sub>",
+          "d<sup>1</sup>–d<sup>9</sup> all have λ &gt; 0 so μ<sub>eff</sub> &lt; μ<sub>SO</sub>; Δ<sub>o</sub> alone sets the deviation size",
+          "d<sup>1</sup>–d<sup>4</sup> have λ &gt; 0 so μ<sub>eff</sub> &lt; μ<sub>SO</sub>; d<sup>6</sup>–d<sup>9</sup> have λ &lt; 0 so μ<sub>eff</sub> &gt; μ<sub>SO</sub>"
+        ],
+        answer: 3
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "Why does high-spin d<sup>5</sup> [Mn(H<sub>2</sub>O)<sub>6</sub>]<sup>2+</sup> exhibit an experimental μ<sub>eff</sub> equal to its spin-only value (5.92 BM)?",
+        options: [
+          "Its <sup>6</sup>A<sub>1g</sub> state has no first-order term and no higher sextet states for second-order mixing",
+          "Its <sup>6</sup>A<sub>1g</sub> state has λ = 0 because Mn<sup>2+</sup> lacks spin–electron coupling in O<sub>h</sub> symmetry",
+          "First-order orbital and negative second-order mixing terms cancel closely at room temperature",
+          "Small Δ<sub>o</sub> leaves Mn<sup>2+</sup> near the free-ion limit with its orbital moment quenched by water"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "Why do low-spin octahedral d<sup>6</sup> complexes (such as Co(III) ammines with 0 unpaired electrons) often show μ<sub>eff</sub> ≈ 0.4 BM?",
+        options: [
+          "Incomplete pairing leaves a small Boltzmann population of the <sup>5</sup>T<sub>2g</sub> state that vanishes upon cooling",
+          "Temperature-independent paramagnetism (TIP) arises from field-induced mixing of excited states into <sup>1</sup>A<sub>1g</sub>",
+          "Spin–orbit coupling splits the <sup>1</sup>A<sub>1g</sub> ground state into a magnetic doublet with J = 1 at room temperature",
+          "Diamagnetic Pascal corrections underestimate ligand susceptibility, creating a small residual positive offset"
+        ],
+        answer: 1
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "On a Kotani plot, why does μ<sub>eff</sub> for O<sub>h</sub> d<sup>1</sup> (<sup>2</sup>T<sub>2g</sub>) or d<sup>2</sup> (<sup>3</sup>T<sub>1g</sub>) fall towards 0 BM as T approaches 0 K?",
+        options: [
+          "Because λ &lt; 0, adjacent metal ions couple antiferromagnetically through bridging water molecules at low T",
+          "Thermal contraction increases Δ<sub>o</sub> until the complexes switch into a low-spin diamagnetic configuration near 0 K",
+          "Because λ &gt; 0, the lowest-lying J state has spin and orbital moments opposed so they cancel at low T",
+          "Zero-field splitting collapses all spin states into a singlet S = 0 level whenever kT falls below Δ<sub>o</sub>"
+        ],
+        answer: 2
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "Why does high-spin O<sub>h</sub> d<sup>6</sup> (<sup>5</sup>T<sub>2g</sub>, Fe<sup>2+</sup>) retain μ<sub>eff</sub> ≈ 5.1–5.7 BM (well above μ<sub>SO</sub> = 4.90 BM) at room temperature?",
+        options: [
+          "Because λ &gt; 0, the lowest J state opposes orbital and spin moments, pushing μ<sub>eff</sub> above μ<sub>SO</sub> as T rises",
+          "Second-order mixing with the nearby <sup>1</sup>A<sub>1g</sub> state adds ~0.6 BM of TIP across the entire temperature range",
+          "Because t<sub>2g</sub><sup>4</sup> e<sub>g</sub><sup>2</sup> leaves five unpaired electrons thermally accessible in high-spin Fe(II) complexes",
+          "Because λ &lt; 0, the highest-J state (spin and orbital moments aligned) lies lowest, adding an orbital moment"
+        ],
+        answer: 3
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "Which pair correctly states two common reasons why real T-ground-state complexes deviate from an ideal Kotani curve?",
+        options: [
+          "Covalency delocalises electrons onto ligands (lowering orbital moment), and Jahn–Teller distortion splits the T state",
+          "High-spin pairing lowers S at room temperature, and second-order mixing cancels TIP along the entire T range",
+          "Ligand σ-donation increases free-ion λ values, and octahedral symmetry enforces complete quenching at high T",
+          "Thermal expansion lowers Racah B values, and spin-crossover raises orbital angular momentum above the free-ion limit"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "Which comparison accurately contrasts tetrahedral versus octahedral high-spin Co(II) (d<sup>7</sup>) magnetism?",
+        options: [
+          "T<sub>d</sub> (<sup>4</sup>T<sub>1</sub>): T-dep., 4.7–5.2 BM (λ &gt; 0); O<sub>h</sub> (<sup>4</sup>A<sub>2g</sub>): T-indep., 4.4–4.8 BM",
+          "T<sub>d</sub> (<sup>4</sup>A<sub>2</sub>): T-indep., 4.4–4.8 BM (λ &lt; 0); O<sub>h</sub> (<sup>4</sup>T<sub>1g</sub>): T-dep., 4.7–5.2 BM",
+          "T<sub>d</sub> (<sup>4</sup>A<sub>2</sub>): T-indep., exact 3.87 BM (μ<sub>SO</sub>); O<sub>h</sub> (<sup>4</sup>T<sub>1g</sub>): diamagnetic, 0 BM",
+          "T<sub>d</sub> (<sup>4</sup>E): T-dep., 3.8–4.1 BM (λ &gt; 0); O<sub>h</sub> (<sup>4</sup>A<sub>2g</sub>): T-indep., 5.1–5.5 BM"
+        ],
+        answer: 1
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "Which set correctly matches the ground term, T-dependence, and typical μ<sub>eff</sub> for T<sub>d</sub>, O<sub>h</sub>, and square planar Ni(II) (d<sup>8</sup>)?",
+        options: [
+          "T<sub>d</sub> (<sup>3</sup>A<sub>2</sub>): T-independent, 2.9–3.3 BM; O<sub>h</sub> (<sup>3</sup>T<sub>1g</sub>): T-dependent, 3.2–4.0 BM; sq. pl.: 0 BM",
+          "T<sub>d</sub> (<sup>3</sup>T<sub>1</sub>): T-dependent, 3.2–4.0 BM; O<sub>h</sub> (<sup>3</sup>A<sub>2g</sub>): T-independent, 2.9–3.3 BM; sq. pl.: 2.83 BM",
+          "T<sub>d</sub> (<sup>3</sup>T<sub>1</sub>): T-dependent, 3.2–4.0 BM; O<sub>h</sub> (<sup>3</sup>A<sub>2g</sub>): T-independent, 2.9–3.3 BM; sq. pl.: 0 BM",
+          "T<sub>d</sub> (<sup>3</sup>T<sub>1</sub>): T-independent, 2.83 BM; O<sub>h</sub> (<sup>3</sup>A<sub>2g</sub>): T-dependent, 3.2–4.0 BM; sq. pl.: 1.73 BM"
+        ],
+        answer: 2
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "Why are 2nd- and 3rd-row transition-metal complexes almost always low-spin with μ<sub>eff</sub> lower than expected from μ<sub>SO</sub>?",
+        options: [
+          "Small Δ<sub>o</sub> forces electron pairing, and small λ collapses the spin–orbit manifold below room temperature",
+          "High Racah B values raise pairing energy, and strong π-donation quenches spin angular momentum strongly",
+          "Large Δ<sub>o</sub> favours high-spin T states, and low covalency suppresses first-order orbital angular momentum",
+          "Large Δ<sub>o</sub> favours low-spin states, and large λ drives strong spin–orbit splitting at room temperature"
+        ],
+        answer: 3
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "How do a simple spin-crossover equilibrium and a complex spin-crossover transition differ as a sample is cooled?",
+        options: [
+          "Cooling favours LS in both; simple gives a gradual Boltzmann curve, while complex gives an abrupt cooperative switch",
+          "Cooling favours HS in both; simple gives an abrupt cooperative switch, while complex gives a gradual Boltzmann curve",
+          "Cooling favours LS in simple transitions (abrupt jump) and favours HS in complex transitions (gradual curve)",
+          "Simple transitions require intermolecular H-bonding (with hysteresis); complex transitions occur in isolated gas ions"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "Which energy ordering correctly describes the d-orbital splitting in a trigonal bipyramidal (TBP) [ML<sub>5</sub>] complex?",
+        options: [
+          "a<sub>1</sub>′ (d<sub>z<sup>2</sup></sub>) &lt; e′ (d<sub>x<sup>2</sup>−y<sup>2</sup></sub>, d<sub>xy</sub>) &lt; e″ (d<sub>xz</sub>, d<sub>yz</sub>)",
+          "e′ (d<sub>x<sup>2</sup>−y<sup>2</sup></sub>, d<sub>xy</sub>) &lt; e″ (d<sub>xz</sub>, d<sub>yz</sub>) &lt; a<sub>1</sub>′ (d<sub>z<sup>2</sup></sub>)",
+          "e″ (d<sub>xz</sub>, d<sub>yz</sub>) &lt; e′ (d<sub>x<sup>2</sup>−y<sup>2</sup></sub>, d<sub>xy</sub>) &lt; a<sub>1</sub>′ (d<sub>z<sup>2</sup></sub>)",
+          "e″ (d<sub>xz</sub>, d<sub>yz</sub>) &lt; a<sub>1</sub>′ (d<sub>z<sup>2</sup></sub>) &lt; e′ (d<sub>x<sup>2</sup>−y<sup>2</sup></sub>, d<sub>xy</sub>)"
+        ],
+        answer: 2
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "Which energy ordering correctly describes the d-orbital splitting in a square pyramidal (C<sub>4v</sub>) [ML<sub>5</sub>] complex?",
+        options: [
+          "b<sub>2</sub> (d<sub>xy</sub>) &lt; e (d<sub>xz</sub>, d<sub>yz</sub>) &lt; b<sub>1</sub> (d<sub>x<sup>2</sup>−y<sup>2</sup></sub>) &lt; a<sub>1</sub> (d<sub>z<sup>2</sup></sub>)",
+          "e (d<sub>xz</sub>, d<sub>yz</sub>) &lt; a<sub>1</sub> (d<sub>z<sup>2</sup></sub>) &lt; b<sub>2</sub> (d<sub>xy</sub>) &lt; b<sub>1</sub> (d<sub>x<sup>2</sup>−y<sup>2</sup></sub>)",
+          "b<sub>1</sub> (d<sub>x<sup>2</sup>−y<sup>2</sup></sub>) &lt; a<sub>1</sub> (d<sub>z<sup>2</sup></sub>) &lt; b<sub>2</sub> (d<sub>xy</sub>) &lt; e (d<sub>xz</sub>, d<sub>yz</sub>)",
+          "e (d<sub>xz</sub>, d<sub>yz</sub>) &lt; b<sub>2</sub> (d<sub>xy</sub>) &lt; a<sub>1</sub> (d<sub>z<sup>2</sup></sub>) &lt; b<sub>1</sub> (d<sub>x<sup>2</sup>−y<sup>2</sup></sub>)"
+        ],
+        answer: 3
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "For which d-counts does low-spin trigonal bipyramidal (TBP) differ in unpaired electron count from low-spin octahedral (O<sub>h</sub>)?",
+        options: [
+          "d<sup>4</sup> (TBP 0 vs O<sub>h</sub> 2), d<sup>6</sup> (TBP 2 vs O<sub>h</sub> 0), and d<sup>8</sup> (TBP 0 vs O<sub>h</sub> 2)",
+          "d<sup>2</sup> (TBP 0 vs O<sub>h</sub> 2), d<sup>5</sup> (TBP 3 vs O<sub>h</sub> 1), and d<sup>7</sup> (TBP 1 vs O<sub>h</sub> 3)",
+          "d<sup>3</sup> (TBP 1 vs O<sub>h</sub> 3), d<sup>6</sup> (TBP 0 vs O<sub>h</sub> 2), and d<sup>8</sup> (TBP 2 vs O<sub>h</sub> 0)",
+          "d<sup>4</sup> (TBP 2 vs O<sub>h</sub> 0), d<sup>5</sup> (TBP 1 vs O<sub>h</sub> 3), and d<sup>9</sup> (TBP 1 vs O<sub>h</sub> 1)"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "Which frontier molecular orbital ordering describes a standard metallocene [M(η<sup>5</sup>-Cp)<sub>2</sub>]?",
+        options: [
+          "a<sub>1g</sub> (d<sub>z<sup>2</sup></sub>) &lt; e<sub>1g</sub>* (d<sub>xz</sub>, d<sub>yz</sub>) &lt; e<sub>2g</sub> (d<sub>x<sup>2</sup>−y<sup>2</sup></sub>, d<sub>xy</sub>)",
+          "e<sub>2g</sub> (d<sub>x<sup>2</sup>−y<sup>2</sup></sub>, d<sub>xy</sub>) ≈ a<sub>1g</sub> (d<sub>z<sup>2</sup></sub>) &lt; e<sub>1g</sub>* (d<sub>xz</sub>, d<sub>yz</sub>)",
+          "e<sub>1g</sub>* (d<sub>xz</sub>, d<sub>yz</sub>) &lt; e<sub>2g</sub> (d<sub>x<sup>2</sup>−y<sup>2</sup></sub>, d<sub>xy</sub>) ≈ a<sub>1g</sub> (d<sub>z<sup>2</sup></sub>)",
+          "e<sub>2g</sub> (d<sub>x<sup>2</sup>−y<sup>2</sup></sub>, d<sub>xy</sub>) &lt; e<sub>1g</sub>* (d<sub>xz</sub>, d<sub>yz</sub>) &lt; a<sub>1g</sub> (d<sub>z<sup>2</sup></sub>)"
+        ],
+        answer: 1
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "How does the frontier orbital splitting in bis-arenes [M(η<sup>6</sup>-C<sub>6</sub>H<sub>6</sub>)<sub>2</sub>] differ from that in metallocenes [M(η<sup>5</sup>-Cp)<sub>2</sub>]?",
+        options: [
+          "Stronger σ-donation into a<sub>1g</sub> raises a<sub>1g</sub> above e<sub>1g</sub>*, inverting the top two frontier orbitals",
+          "Weaker δ-back-donation raises e<sub>2g</sub> above a<sub>1g</sub>, causing the two lower frontier levels to invert",
+          "Stronger δ-back-donation into arene π* lowers e<sub>2g</sub> further, widening the e<sub>2g</sub>–a<sub>1g</sub> gap",
+          "Stronger π-donation from benzene pushes e<sub>1g</sub>* below e<sub>2g</sub>, reversing the frontier splitting"
+        ],
+        answer: 2
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "A transition metal M forms [M(η<sup>5</sup>-Cp)<sub>2</sub>] with μ = 0 BM (18e<sup>−</sup>) and [M(η<sup>6</sup>-C<sub>6</sub>H<sub>6</sub>)<sub>2</sub>] with μ = 2.83 BM (20e<sup>−</sup>). Which metal is M?",
+        options: [
+          "Cr (16e<sup>−</sup> in Cr(Cp)<sub>2</sub> and 18e<sup>−</sup> in Cr(C<sub>6</sub>H<sub>6</sub>)<sub>2</sub>)",
+          "Co (19e<sup>−</sup> in Co(Cp)<sub>2</sub> and 21e<sup>−</sup> in Co(C<sub>6</sub>H<sub>6</sub>)<sub>2</sub>)",
+          "Mn (17e<sup>−</sup> in Mn(Cp)<sub>2</sub> and 19e<sup>−</sup> in Mn(C<sub>6</sub>H<sub>6</sub>)<sub>2</sub>)",
+          "Fe (18e<sup>−</sup> in Fe(Cp)<sub>2</sub> and 20e<sup>−</sup> in Fe(C<sub>6</sub>H<sub>6</sub>)<sub>2</sub>)"
+        ],
+        answer: 3
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "Which set correctly gives the electron count and μ<sub>SO</sub> for Cr(Cp)<sub>2</sub>, Co(Cp)<sub>2</sub>, and Ni(Cp)<sub>2</sub>?",
+        options: [
+          "Cr(Cp)<sub>2</sub>: 16e<sup>−</sup>, 2.83 BM; Co(Cp)<sub>2</sub>: 19e<sup>−</sup>, 1.73 BM; Ni(Cp)<sub>2</sub>: 20e<sup>−</sup>, 2.83 BM",
+          "Cr(Cp)<sub>2</sub>: 16e<sup>−</sup>, 4.90 BM; Co(Cp)<sub>2</sub>: 19e<sup>−</sup>, 1.73 BM; Ni(Cp)<sub>2</sub>: 20e<sup>−</sup>, 0.00 BM",
+          "Cr(Cp)<sub>2</sub>: 18e<sup>−</sup>, 0.00 BM; Co(Cp)<sub>2</sub>: 19e<sup>−</sup>, 2.83 BM; Ni(Cp)<sub>2</sub>: 20e<sup>−</sup>, 1.73 BM",
+          "Cr(Cp)<sub>2</sub>: 16e<sup>−</sup>, 2.83 BM; Co(Cp)<sub>2</sub>: 17e<sup>−</sup>, 1.73 BM; Ni(Cp)<sub>2</sub>: 20e<sup>−</sup>, 3.87 BM"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "Why is Mn(Cp)<sub>2</sub> high-spin (~5.92 BM) whereas the permethylated analogue Mn(Cp*)<sub>2</sub> is low-spin (~1.73 BM)?",
+        options: [
+          "Mn(Cp)<sub>2</sub> adopts a bent ring geometry forcing pairing; Cp* flattens rings to widen e<sub>2g</sub>–a<sub>1g</sub>",
+          "Small gap keeps Mn(Cp)<sub>2</sub> high-spin; donor Cp* widens the gap, forcing Mn(Cp*)<sub>2</sub> low-spin",
+          "Mn(Cp*)<sub>2</sub> oxidises to diamagnetic Mn(III); Mn(Cp)<sub>2</sub> stays an 18e<sup>−</sup> Mn(II) sandwich complex",
+          "Bulky Cp* hinders M–C π-bonding, lowering Racah B below the spin-pairing energy of Mn(II)"
+        ],
+        answer: 1
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "What distinguishes an A ground state from an E ground state in terms of orbital filling?",
+        options: [
+          "A has symmetrical filling of all orbital sets; E has unsymmetrical filling in the e<sub>g</sub>/e set",
+          "A has unsymmetrical filling of the t<sub>2g</sub> set; E has symmetrical filling of the e<sub>g</sub> set",
+          "A has all electrons paired; E has all electrons unpaired",
+          "A has unsymmetrical filling in the e<sub>g</sub>/e set; E has symmetrical filling of all orbital sets"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "How does Jahn–Teller distortion affect magnetism for e<sub>g</sub> versus t<sub>2g</sub> occupancy?",
+        options: [
+          "e<sub>g</sub>: the distortion creates a T ground state, so μ<sub>eff</sub> becomes temperature-dependent; t<sub>2g</sub>: no effect",
+          "e<sub>g</sub>: one E/A term becomes another E/A term, so μ<sub>eff</sub> barely changes; t<sub>2g</sub>: tetragonal distortion can alter the magnetism",
+          "Both cause large changes, because each removes the spin contribution to μ<sub>eff</sub>",
+          "Neither affects magnetism, as Jahn–Teller splittings are always too small to detect"
+        ],
+        answer: 1
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "How is the size of a small Jahn–Teller splitting (δ) estimated from magnetic data, and what does δ = 0 indicate?",
+        options: [
+          "Fit χ<sub>m</sub> vs 1/T for the Curie constant; δ = 0 indicates a diamagnetic ground state",
+          "Fit μ vs T with different δ/λ ratios; δ = 0 indicates the maximum possible distortion",
+          "Measure μ at a single temperature only; δ = 0 indicates a pure spin-only moment",
+          "Fit μ vs T with different δ/λ ratios; the best fit gives δ, and δ = 0 indicates pure O<sub>h</sub> symmetry"
+        ],
+        answer: 3
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "Which ligand types favour high-spin versus low-spin trigonal bipyramidal [ML<sub>5</sub>] complexes?",
+        options: [
+          "Nitrogen tren-type ligands give high-spin complexes; their phosphorus analogues (e.g. QP) give low-spin complexes",
+          "Nitrogen tren-type ligands give low-spin complexes; their phosphorus analogues (e.g. QP) give high-spin complexes",
+          "Both nitrogen and phosphorus tren-type ligands give high-spin complexes; the spin state is set by the metal alone",
+          "Both nitrogen and phosphorus tren-type ligands give low-spin complexes; only the d-count matters"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "In a magnetically dilute material, what prevents the paramagnetic centres from interacting with each other?",
+        options: [
+          "Strong metal–metal bonds pair the spins of neighbouring centres",
+          "The ligands keep the paramagnetic metal centres isolated from one another",
+          "All the centres are diamagnetic, so no moments are available to interact",
+          "A large applied field aligns every moment and cancels the interaction"
+        ],
+        answer: 1
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "In a metallocene, which ring-orbital/metal d-orbital overlaps give the σ, π and δ interactions?",
+        options: [
+          "σ: e<sub>1g</sub> ring combination with d<sub>xz</sub>/d<sub>yz</sub>; π: a<sub>1g</sub> with d<sub>z²</sub>; δ: e<sub>2g</sub> with d<sub>xy</sub>/d<sub>x²−y²</sub>",
+          "σ: a<sub>1g</sub> ring combination with d<sub>z²</sub>; π: e<sub>2g</sub> with d<sub>xy</sub>/d<sub>x²−y²</sub>; δ: e<sub>1g</sub> with d<sub>xz</sub>/d<sub>yz</sub>",
+          "σ: a<sub>1g</sub> ring combination with d<sub>z²</sub>; π: e<sub>1g</sub> with d<sub>xz</sub>/d<sub>yz</sub>; δ: e<sub>2g</sub> with d<sub>xy</sub>/d<sub>x²−y²</sub>",
+          "σ, π and δ all come from overlap with d<sub>z²</sub> only, differing in the number of nodes of the ring orbital"
+        ],
+        answer: 2
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "[M(η<sup>5</sup>-Cp)<sub>2</sub>] has μ ≈ 3.8 BM and its cation ≈ 2.9 BM; [M(η<sup>6</sup>-C<sub>6</sub>H<sub>6</sub>)<sub>2</sub>] has μ ≈ 1.7 BM and its cation 0 BM. Which metal is M?",
+        options: [
+          "Cr: Cr(Cp)<sub>2</sub> has 16 e⁻ with only 2 unpaired electrons, so 3.8 BM cannot arise",
+          "Mn: Mn(Cp)<sub>2</sub> is high-spin d<sup>5</sup> with 5 unpaired electrons, so 3.8 BM cannot arise",
+          "Co: Co(Cp)<sub>2</sub> has 19 e⁻ with 1 unpaired electron, so 3.8 BM cannot arise",
+          "V: V(Cp)<sub>2</sub> is 15 e⁻ (e<sub>2g</sub>² a<sub>1g</sub>¹, 3 unpaired); the cation has 2 unpaired; V(C<sub>6</sub>H<sub>6</sub>)<sub>2</sub> is 17 e⁻ (1 unpaired) and its cation 16 e⁻ (0 unpaired)"
+        ],
+        answer: 3
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "MCl<sub>2</sub> gives diamagnetic [M(QP)Cl]<sup>+</sup> (TBP) and diamagnetic square-planar [M(CN)<sub>4</sub>]<sup>2−</sup>, but octahedral [M(H<sub>2</sub>O)<sub>6</sub>]<sup>2+</sup> has μ ≈ 3.0 BM. Which metal ion is M?",
+        options: [
+          "Ni(II), d<sup>8</sup>: low-spin TBP and square-planar are diamagnetic, while octahedral has 2 unpaired electrons",
+          "Cu(II), d<sup>9</sup>: it always has an unpaired electron, so a 0 BM complex is impossible",
+          "Co(II), d<sup>7</sup>: an odd electron count can never give 0 BM in the TBP and square-planar complexes",
+          "Fe(II), d<sup>6</sup>: octahedral high-spin Fe(II) would have μ ≈ 4.9 BM, not 3.0 BM"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "A tetradentate ligand L gives a Ni(II) complex with μ = 0 BM. Is it more likely trigonal bipyramidal [Ni(L)Cl]<sup>+</sup> or octahedral [Ni(L)Cl<sub>2</sub>], and what else would help assign it?",
+        options: [
+          "Octahedral: Ni(II) in O<sub>h</sub> is always diamagnetic; UV-vis cannot distinguish the two geometries",
+          "TBP: low-spin d<sup>8</sup> TBP is diamagnetic whereas octahedral Ni(II) has 2 unpaired e⁻; UV-vis d–d bands, conductivity or X-ray would confirm",
+          "Both geometries give 0 BM, so the assignment is impossible without a crystal structure",
+          "Octahedral: strong-field ligands always pair all d<sup>8</sup> electrons in O<sub>h</sub>; conductivity would show a non-electrolyte"
+        ],
+        answer: 1
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "[M(CN)<sub>6</sub>]<sup>4−</sup> has a temperature-independent μ<sub>eff</sub> ≈ 1.95 BM, and its oxidised form [M(CN)<sub>6</sub>]<sup>3−</sup> is diamagnetic. Identify M.",
+        options: [
+          "Fe: Fe(II) low-spin d<sup>6</sup> is already diamagnetic, so the reduced form cannot have an unpaired electron",
+          "Mn: Mn(II) low-spin d<sup>5</sup> has a T ground state, so μ<sub>eff</sub> would be temperature-dependent, and Mn(III) is paramagnetic",
+          "Co: Co(II) low-spin d<sup>7</sup> (t<sub>2g</sub>⁶e<sub>g</sub>¹, E ground state, T-independent); Co(III) low-spin d<sup>6</sup> is diamagnetic",
+          "Cr: Cr(II) d<sup>4</sup> has 2 unpaired electrons, and Cr(III) d<sup>3</sup> is paramagnetic"
+        ],
+        answer: 2
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "A [M(L)<sub>6</sub>]<sup>2+</sup> complex has μ<sub>eff</sub> = 5.05 BM at room temperature, falling to ~0.4 BM at 77 K with a sharper, better-resolved spectrum. What explains this?",
+        options: [
+          "Mn(II) high-spin d<sup>5</sup>: antiferromagnetic coupling between centres appears on cooling",
+          "Co(II) tetrahedral-to-octahedral change: the geometry switch removes the orbital contribution on cooling",
+          "Cu(II) Jahn–Teller distortion: cooling locks the distortion and removes the spin contribution",
+          "Fe(II) spin-crossover: high-spin d<sup>6</sup> (<sup>5</sup>T<sub>2g</sub>, above 4.90 BM from orbital contribution) converts to low-spin d<sup>6</sup> on cooling; the ~0.4 BM residue is TIP"
+        ],
+        answer: 3
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "Which set of octahedral configurations has an unsymmetrical e<sub>g</sub> occupancy and so gives strong Jahn–Teller distortion?",
+        options: [
+          "d<sup>1</sup>, d<sup>2</sup> and high-spin d<sup>6</sup>",
+          "d<sup>3</sup>, d<sup>8</sup> and high-spin d<sup>5</sup>",
+          "High-spin d<sup>4</sup>, low-spin d<sup>7</sup> and d<sup>9</sup>",
+          "Low-spin d<sup>6</sup>, d<sup>5</sup> (high-spin) and d<sup>10</sup>"
+        ],
+        answer: 2
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "What does Jahn–Teller splitting of a T ground state do to the orbital contribution and the temperature dependence of μ<sub>eff</sub>?",
+        options: [
+          "It increases the orbital contribution, so μ<sub>eff</sub> rises well above spin-only and becomes more T-dependent",
+          "It converts the complex to low-spin, so μ<sub>eff</sub> falls to 0 BM",
+          "It changes only the colour of the complex and leaves μ<sub>eff</sub> untouched",
+          "It gives the state an A or E nature, removing the first-order orbital contribution, so μ<sub>eff</sub> moves towards spin-only and loses its T-dependence"
+        ],
+        answer: 3
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "An octahedral d<sup>2</sup> complex does not show the fall of μ<sub>eff</sub> towards 0 BM at low T predicted by the Kotani plot. What does this suggest?",
+        options: [
+          "A small Jahn–Teller (tetragonal) splitting, comparable to λ, is quenching the orbital contribution",
+          "The spin–orbit coupling constant λ has become negative at low T",
+          "The complex has switched to low-spin and become diamagnetic",
+          "Ferromagnetic coupling between neighbouring centres is cancelling the fall"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "Why does octahedral Cu(II) usually show a temperature-independent μ<sub>eff</sub> slightly above 1.73 BM?",
+        options: [
+          "It has a T ground state, so thermal population of spin–orbit levels raises μ<sub>eff</sub> above μ<sub>SO</sub>",
+          "The e<sub>g</sub> hole gives an E ground state (no first-order orbital term), and λ &lt; 0 for d<sup>9</sup> makes second-order mixing raise μ<sub>eff</sub> above μ<sub>SO</sub>",
+          "λ &gt; 0 for d<sup>9</sup>, so second-order mixing raises μ<sub>eff</sub> above μ<sub>SO</sub>",
+          "Antiferromagnetic coupling between neighbouring Cu(II) centres raises μ<sub>eff</sub>"
+        ],
+        answer: 1
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "Why can very small Jahn–Teller splittings still be detected in magnetic measurements?",
+        options: [
+          "Magnetic measurements directly image the M–L bond lengths and reveal any distortion",
+          "Small splittings matter only at room temperature, where all levels are equally populated",
+          "μ<sub>eff</sub> depends on thermal populations of levels split by energies comparable to kT, so even a small δ changes the μ vs T curve",
+          "Jahn–Teller splittings change the number of unpaired electrons, which is easy to see"
+        ],
+        answer: 2
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "In a trigonal bipyramidal ligand field, which d orbital is highest in energy and why?",
+        options: [
+          "d<sub>xz</sub>/d<sub>yz</sub> (e″): they point directly at the equatorial ligands",
+          "d<sub>xy</sub>/d<sub>x²−y²</sub> (e′): they point directly at the axial ligands",
+          "d<sub>x²−y²</sub> alone: four ligands lie along its axes, as in an octahedron",
+          "d<sub>z²</sub> (a<sub>1</sub>′): the two axial ligands point directly at its lobes"
+        ],
+        answer: 3
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "How are the electrons arranged in a strong-field trigonal bipyramidal d<sup>8</sup> complex?",
+        options: [
+          "e″<sup>4</sup> e′<sup>4</sup>, giving 0 unpaired electrons (diamagnetic)",
+          "e″<sup>4</sup> e′<sup>2</sup> a<sub>1</sub>′<sup>2</sup>, giving 0 unpaired electrons",
+          "e″<sup>4</sup> e′<sup>3</sup> a<sub>1</sub>′<sup>1</sup>, giving 2 unpaired electrons",
+          "t<sub>2g</sub><sup>6</sup> e<sub>g</sub><sup>2</sup>, giving 2 unpaired electrons"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "How many unpaired electrons does a low-spin d<sup>6</sup> complex have in trigonal bipyramidal versus octahedral geometry?",
+        options: [
+          "TBP: 0 (e″<sup>4</sup> e′<sup>2</sup>); octahedral: 2 (t<sub>2g</sub><sup>4</sup> e<sub>g</sub><sup>2</sup>)",
+          "TBP: 2 (e″<sup>4</sup> e′<sup>2</sup>); octahedral: 0 (t<sub>2g</sub><sup>6</sup>)",
+          "TBP: 2; octahedral: 2",
+          "TBP: 0; octahedral: 0"
+        ],
+        answer: 1
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "For which d-counts does a low-spin trigonal bipyramidal complex differ in unpaired electrons from its low-spin octahedral analogue?",
+        options: [
+          "d<sup>1</sup>, d<sup>5</sup> and d<sup>9</sup>",
+          "d<sup>2</sup>, d<sup>3</sup> and d<sup>7</sup>",
+          "d<sup>4</sup>, d<sup>6</sup> and d<sup>8</sup>",
+          "d<sup>4</sup>, d<sup>5</sup> and d<sup>7</sup>"
+        ],
+        answer: 2
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "How many unpaired electrons does a trigonal bipyramidal d<sup>8</sup> complex have when high-spin (weak field) versus low-spin (strong field)?",
+        options: [
+          "High-spin: 0; low-spin: 2",
+          "High-spin: 4; low-spin: 0",
+          "High-spin: 1; low-spin: 1",
+          "High-spin: 2; low-spin: 0"
+        ],
+        answer: 3
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "What is the ligand QP, and what geometry does it enforce on a metal?",
+        options: [
+          "A tripodal tetradentate P<sub>4</sub> ligand whose three arms wrap the metal, enforcing a trigonal bipyramidal geometry with a fifth (axial) site for a ligand such as Cl⁻",
+          "A bidentate N-donor chelate that enforces a square-planar geometry",
+          "A bridging P–O ligand that links two metal centres into a dimer",
+          "A tripodal tetradentate N<sub>4</sub> ligand that enforces a tetrahedral geometry"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "Why is [Ni(QP)Cl]<sup>+</sup> diamagnetic whereas octahedral [Ni(H<sub>2</sub>O)<sub>6</sub>]<sup>2+</sup> has μ ≈ 3.0 BM?",
+        options: [
+          "QP imposes a weak field, so all eight d electrons pair up in the t<sub>2g</sub> and e<sub>g</sub> sets",
+          "QP imposes TBP with strong-field P donors, so d<sup>8</sup> fills e″<sup>4</sup> e′<sup>4</sup> with no unpaired electrons, whereas octahedral d<sup>8</sup> has 2",
+          "QP is a π-donor that raises the e<sub>g</sub> orbitals, giving 4 unpaired electrons in the TBP",
+          "Chloride binds so strongly that it forces a square-planar geometry with all d orbitals filled"
+        ],
+        answer: 1
+      },
+      {
+        topic: "Dilute Magnetism & Splitting Diagrams",
+        q: "Why are N-donor tren-type ligands and their P-donor analogues such as QP useful when studying trigonal bipyramidal magnetism?",
+        options: [
+          "They give different geometries, so the effect of shape on μ can be compared at a fixed spin state",
+          "Both are strong-field and always give low-spin, so they test only the effect of the metal",
+          "They give the same TBP framework, but N donors favour high-spin and P donors favour low-spin, so the effect of spin state on μ can be compared",
+          "Both are weak-field and always give high-spin, so they test only the effect of the counter-ion"
+        ],
+        answer: 2
+      },
+      // --- Non-Dilute Magnetism & Super-Exchange (27) ---
+      {
+        topic: "Non-Dilute Magnetism & Super-Exchange",
+        q: "Which set correctly distinguishes the five bulk magnetic classes?",
+        options: [
+          "Dia: χ &gt; 0; Para: paired e<sup>−</sup>; Ferro: opposite equal spins; Antiferro: parallel spins; Ferri: net zero moment",
+          "Dia: χ &lt; 0; Para: parallel spins; Ferro: random unpaired e<sup>−</sup>; Antiferro: unequal opposite spins; Ferri: equal opposite",
+          "Dia: paired (χ &lt; 0); Para: random unpaired (χ &gt; 0); Ferro: parallel; Antiferro: equal opposite; Ferri: unequal opposite",
+          "Dia: paired (χ &lt; 0); Para: random unpaired (χ &gt; 0); Ferro: unequal opposite; Antiferro: parallel; Ferri: equal opposite"
+        ],
+        answer: 2
+      },
+      {
+        topic: "Non-Dilute Magnetism & Super-Exchange",
+        q: "How do the Curie and Curie–Weiss laws differ, and what does the sign of the Weiss constant θ indicate?",
+        options: [
+          "Curie: χ = C/(T − θ); Curie–Weiss: χ = C/T; θ &gt; 0 antiferromagnetic, θ &lt; 0 ferromagnetic",
+          "Curie: χ = CT; Curie–Weiss: χ = C(T − θ); θ &gt; 0 ferromagnetic, θ &lt; 0 antiferromagnetic",
+          "Curie: χ = C/T; Curie–Weiss: χ = C/(T + θ); θ &gt; 0 antiferromagnetic, θ &lt; 0 ferromagnetic",
+          "Curie: χ = C/T; Curie–Weiss: χ = C/(T − θ); θ &gt; 0 ferromagnetic, θ &lt; 0 antiferromagnetic"
+        ],
+        answer: 3
+      },
+      {
+        topic: "Non-Dilute Magnetism & Super-Exchange",
+        q: "How does molar susceptibility χ<sub>m</sub> evolve upon cooling for a simple Curie paramagnet versus an antiferromagnet?",
+        options: [
+          "Paramagnet: χ<sub>m</sub> rises smoothly as T → 0; antiferromagnet: χ<sub>m</sub> peaks at T<sub>N</sub> then falls toward 0",
+          "Paramagnet: χ<sub>m</sub> stays constant with T; antiferromagnet: χ<sub>m</sub> diverges upward sharply at T<sub>N</sub>",
+          "Paramagnet: χ<sub>m</sub> peaks at T<sub>C</sub> then drops; antiferromagnet: χ<sub>m</sub> falls linearly from 300 K to 0 K",
+          "Paramagnet: χ<sub>m</sub> falls smoothly as T → 0; antiferromagnet: χ<sub>m</sub> stays flat until jumping upward at T<sub>N</sub>"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Non-Dilute Magnetism & Super-Exchange",
+        q: "How does μ<sub>eff</sub> (or χ<sub>m</sub>T) vary on cooling for ferromagnetic coupling, antiferromagnetic coupling, and a dilute Curie paramagnet?",
+        options: [
+          "Ferro: decreases toward 0; antiferro: increases continuously; Curie paramagnet: rises linearly",
+          "Ferro: increases on cooling; antiferro: decreases toward 0; Curie paramagnet: remains constant",
+          "Ferro: remains constant; antiferro: increases sharply at T<sub>N</sub>; Curie paramagnet: falls to 0",
+          "Ferro: increases on cooling; antiferro: remains constant; Curie paramagnet: decreases toward 0"
+        ],
+        answer: 1
+      },
+      {
+        topic: "Non-Dilute Magnetism & Super-Exchange",
+        q: "Which statement accurately contrasts the Gouy and Faraday methods for measuring magnetic susceptibility?",
+        options: [
+          "Gouy: tiny sample, constant gradient, pricey; Faraday: ~10 mg packed tube, non-uniform field, cheap",
+          "Gouy: NMR frequency shift Δf in solution; Faraday: superconducting coil measures tiny solid flux change",
+          "Gouy: ~10 mg tube, non-uniform field, cheap; Faraday: tiny sample, constant gradient, packing-free",
+          "Gouy: bulk ferromagnetic solids above T<sub>C</sub>; Faraday: ~50 mg uniformly packed tube, field gradient"
+        ],
+        answer: 2
+      },
+      {
+        topic: "Non-Dilute Magnetism & Super-Exchange",
+        q: "Which statement accurately contrasts the SQUID magnetometer and Evans NMR method?",
+        options: [
+          "SQUID: NMR shift Δf in solution, rapid and low cost; Evans: induction coil measures flux in tiny crystals",
+          "SQUID: ~100 mg uniformly packed solid, mass change; Evans: constant field gradient force on micro-sample",
+          "SQUID: diamagnetic ligands in high magnetic fields; Evans: variable-T exchange J values down to 2 K",
+          "SQUID: induction coil flux (very accurate, tiny sample, costly); Evans: NMR shift Δf (fast, solutions)"
+        ],
+        answer: 3
+      },
+      {
+        topic: "Non-Dilute Magnetism & Super-Exchange",
+        q: "Why must a diamagnetic correction (via Pascal's constants) be applied to raw measured molar susceptibility χ<sub>m</sub>?",
+        options: [
+          "To subtract negative diamagnetism of core e<sup>−</sup>, ligands, and counter-ions to isolate paramagnetism",
+          "To remove positive TIP contributions from low-lying singlet excited states of organic counter-ions",
+          "To compensate for ferromagnetic trace impurities inside the glass tube and the solenoid magnet",
+          "To convert cgs susceptibility units into Bohr magnetons without needing measurement temperature T"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Non-Dilute Magnetism & Super-Exchange",
+        q: "How is the magnetic exchange coupling constant J extracted experimentally, and what do its sign and magnitude signify?",
+        options: [
+          "Read from UV-Vis band splitting; J &lt; 0 ferromagnetic, J &gt; 0 antiferromagnetic, smaller |J| stronger coupling",
+          "Fit χ<sub>m</sub> (or μ<sub>eff</sub>) vs T to an exchange model; J &lt; 0 antiferromagnetic, J &gt; 0 ferromagnetic, larger |J| stronger",
+          "Measured from IR ν(M–O–M) shifts; J &lt; 0 antiferromagnetic, J &gt; 0 ferromagnetic, larger |J| weaker coupling",
+          "Calculated from Pascal's constants alone; J &lt; 0 ferromagnetic, J &gt; 0 antiferromagnetic, larger |J| stronger"
+        ],
+        answer: 1
+      },
+      {
+        topic: "Non-Dilute Magnetism & Super-Exchange",
+        q: "Which definition accurately describes magnetic super-exchange in transition-metal clusters and dimers?",
+        options: [
+          "Direct through-space overlap of metal d<sub>z<sup>2</sup></sub> orbitals across a short unsupported M–M bond (&lt;2.5 Å)",
+          "Fast electron-transfer self-exchange between mixed-valence M(II)/M(III) centres in aqueous solution",
+          "Indirect coupling between two metals mediated by a diamagnetic bridging ligand (O<sup>2−</sup>, OH<sup>−</sup>, Cl<sup>−</sup>)",
+          "Rapid exchange of bridging oxide ligands with bulk solvent water under variable-temperature NMR conditions"
+        ],
+        answer: 2
+      },
+      {
+        topic: "Non-Dilute Magnetism & Super-Exchange",
+        q: "For a linear 180° M–O–M′ bridge, what magnetic coupling results from e<sub>g</sub>–e<sub>g</sub>, t<sub>2g</sub>–t<sub>2g</sub>, and e<sub>g</sub>–t<sub>2g</sub> pathways?",
+        options: [
+          "e<sub>g</sub>–e<sub>g</sub>: ferromagnetic; t<sub>2g</sub>–t<sub>2g</sub>: ferromagnetic; e<sub>g</sub>–t<sub>2g</sub>: antiferromagnetic",
+          "e<sub>g</sub>–e<sub>g</sub>: antiferromagnetic; t<sub>2g</sub>–t<sub>2g</sub>: ferromagnetic; e<sub>g</sub>–t<sub>2g</sub>: antiferromagnetic",
+          "e<sub>g</sub>–e<sub>g</sub>: ferromagnetic; t<sub>2g</sub>–t<sub>2g</sub>: antiferromagnetic; e<sub>g</sub>–t<sub>2g</sub>: antiferromagnetic",
+          "e<sub>g</sub>–e<sub>g</sub>: antiferromagnetic; t<sub>2g</sub>–t<sub>2g</sub>: antiferromagnetic; e<sub>g</sub>–t<sub>2g</sub>: ferromagnetic"
+        ],
+        answer: 3
+      },
+      {
+        topic: "Non-Dilute Magnetism & Super-Exchange",
+        q: "For a right-angle 90° M–O–M′ bridge, what coupling is expected for e<sub>g</sub>–e<sub>g</sub>, t<sub>2g</sub>–e<sub>g</sub>, and t<sub>2g</sub>–t<sub>2g</sub> pathways?",
+        options: [
+          "e<sub>g</sub>–e<sub>g</sub>: F; t<sub>2g</sub>–e<sub>g</sub>: AF; t<sub>2g</sub>–t<sub>2g</sub>: AF (weak F possible)",
+          "e<sub>g</sub>–e<sub>g</sub>: AF; t<sub>2g</sub>–e<sub>g</sub>: F; t<sub>2g</sub>–t<sub>2g</sub>: F (weak AF possible)",
+          "e<sub>g</sub>–e<sub>g</sub>: AF; t<sub>2g</sub>–e<sub>g</sub>: AF; t<sub>2g</sub>–t<sub>2g</sub>: F (strong coupling)",
+          "e<sub>g</sub>–e<sub>g</sub>: F; t<sub>2g</sub>–e<sub>g</sub>: F; t<sub>2g</sub>–t<sub>2g</sub>: AF (strong coupling)"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Non-Dilute Magnetism & Super-Exchange",
+        q: "When both ferromagnetic and antiferromagnetic super-exchange pathways operate simultaneously in a bridged dimer, which usually dominates?",
+        options: [
+          "Ferromagnetic coupling dominates because Hund's rule favours parallel alignment across orthogonal p orbitals",
+          "Antiferromagnetic coupling usually dominates when both antiferromagnetic and ferromagnetic pathways coexist",
+          "The two pathways cancel closely, yielding near-ideal dilute Curie behaviour with θ ≈ 0 and J ≈ 0",
+          "Ferrimagnetic coupling dominates whenever the two metal ions share matching d-counts and ligand sets"
+        ],
+        answer: 1
+      },
+      {
+        topic: "Non-Dilute Magnetism & Super-Exchange",
+        q: "What magnetic coupling is predicted for a linear 180° Cr(III)–O–Cr(III) (d<sup>3</sup>–d<sup>3</sup>) dimer?",
+        options: [
+          "Ferromagnetic, because both Cr(III) ions carry unpaired electrons in orthogonal e<sub>g</sub> orbitals",
+          "Ferromagnetic, because 180° t<sub>2g</sub>–t<sub>2g</sub> overlap occurs through two perpendicular oxide p orbitals",
+          "Antiferromagnetic, because both Cr(III) ions have unpaired t<sub>2g</sub> electrons (180° t<sub>2g</sub>–t<sub>2g</sub> is AF)",
+          "Uncoupled paramagnetic, because d<sup>3</sup> ions lack e<sub>g</sub> electrons needed to mediate oxide super-exchange"
+        ],
+        answer: 2
+      },
+      {
+        topic: "Non-Dilute Magnetism & Super-Exchange",
+        q: "What magnetic coupling is predicted for a linear 180° Cr(III)–O–Ni(II) (d<sup>3</sup>–d<sup>8</sup>) dimer?",
+        options: [
+          "Antiferromagnetic, because 180° t<sub>2g</sub>–e<sub>g</sub> overlap occurs cleanly through the same oxide p<sub>z</sub> orbital",
+          "Antiferromagnetic, because Cr(III) has unpaired e<sub>g</sub> electrons matching the half-filled Ni(II) e<sub>g</sub> set",
+          "Diamagnetic, because electron transfer from Ni(II) to Cr(III) pairs all five remaining d electrons",
+          "Ferromagnetic, because Cr(III) (t<sub>2g</sub>) and Ni(II) (e<sub>g</sub>) give an orthogonal 180° t<sub>2g</sub>–e<sub>g</sub> pathway"
+        ],
+        answer: 3
+      },
+      {
+        topic: "Non-Dilute Magnetism & Super-Exchange",
+        q: "What magnetic coupling is predicted for linear 180° Cu(II)–O–Cu(II) (d<sup>9</sup>–d<sup>9</sup>) or Ni(II)–O–Ni(II) (d<sup>8</sup>–d<sup>8</sup>) dimers?",
+        options: [
+          "Antiferromagnetic, because both metals have unpaired e<sub>g</sub> electrons and 180° e<sub>g</sub>–e<sub>g</sub> is AF",
+          "Ferromagnetic, because both metals have filled t<sub>2g</sub> shells that force parallel alignment in e<sub>g</sub>",
+          "Ferromagnetic, because 180° e<sub>g</sub>–e<sub>g</sub> coupling operates via two orthogonal oxide p orbitals",
+          "Uncoupled paramagnetic, because d<sup>8</sup> and d<sup>9</sup> ions experience too little spin–orbit coupling"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Non-Dilute Magnetism & Super-Exchange",
+        q: "Predict the magnetic coupling in [Ti(III)L<sub>5</sub>(μ-O)Cu(II)L′<sub>5</sub>]<sup>3+</sup> when the Ti–O–Cu bridging angle is 90°.",
+        options: [
+          "Ferromagnetic, because Ti(III) (d<sup>1</sup>, t<sub>2g</sub>) and Cu(II) (d<sup>9</sup>, e<sub>g</sub>) stay orthogonal at 90°",
+          "Antiferromagnetic, because Ti(III) (t<sub>2g</sub>) and Cu(II) (e<sub>g</sub>) overlap at 90° (t<sub>2g</sub>–e<sub>g</sub> AF)",
+          "Ferromagnetic, because both Ti(III) and Cu(II) carry their unpaired electrons in e<sub>g</sub> orbitals",
+          "Diamagnetic, because Ti(III) transfers its d<sup>1</sup> electron irreversibly to reduce Cu(II) to Cu(I)"
+        ],
+        answer: 1
+      },
+      {
+        topic: "Non-Dilute Magnetism & Super-Exchange",
+        q: "Why does [L<sub>5</sub>Cu(μ-O)CuL<sub>5</sub>]<sup>2+</sup> switch from antiferromagnetic at a 120° angle to ferromagnetic at a 102° angle?",
+        options: [
+          "At 102° the Cu(II) ions become tetrahedral, transferring unpaired electrons into t<sub>2g</sub> orbitals",
+          "At 120° the bridge supports direct Cu–Cu bonding, which weakens rapidly below roughly 105°",
+          "Cu(II) (e<sub>g</sub> unpaired): near 180° (120°) e<sub>g</sub>–e<sub>g</sub> is AF; near 90° (102°) e<sub>g</sub>–e<sub>g</sub> is F",
+          "At 102° the oxide π-donor drops below Cu 3d, quenching antiferromagnetic t<sub>2g</sub>–t<sub>2g</sub> pathways"
+        ],
+        answer: 2
+      },
+      {
+        topic: "Non-Dilute Magnetism & Super-Exchange",
+        q: "How do you distinguish Curie from Curie–Weiss behaviour on a plot of 1/χ against T?",
+        options: [
+          "Curie: a straight line with a non-zero intercept; Curie–Weiss: a line through the origin whose gradient gives θ",
+          "Both give curves; Curie levels off at high T while Curie–Weiss rises indefinitely",
+          "Curie: a straight line through the origin (gradient 1/C); Curie–Weiss: a straight line missing the origin, with the T-axis intercept giving θ",
+          "Both lines pass through the origin, with Curie–Weiss having a steeper gradient when θ is positive"
+        ],
+        answer: 2
+      },
+      {
+        topic: "Non-Dilute Magnetism & Super-Exchange",
+        q: "How do the flux density B and the sign of the susceptibility differ for diamagnetic versus paramagnetic compounds?",
+        options: [
+          "Diamagnetic: attracted, B &gt; H, χ positive. Paramagnetic: repelled, B &lt; H, χ negative",
+          "Diamagnetic: repelled, B &gt; H, χ negative. Paramagnetic: attracted, B &lt; H, χ positive",
+          "Both: B = H, but only paramagnetic compounds have a non-zero χ",
+          "Diamagnetic: repelled, B &lt; H, χ negative. Paramagnetic: attracted, B &gt; H, χ positive"
+        ],
+        answer: 3
+      },
+      {
+        topic: "Non-Dilute Magnetism & Super-Exchange",
+        q: "How is the force measured in the Gouy method for determining magnetic susceptibility?",
+        options: [
+          "A cylindrical sample hangs from a balance with half in the field; the apparent mass change with the field on versus off gives the force",
+          "A small sample sits in a uniform field, and the force depends only on sample mass, not its packing",
+          "A sample is passed through an induction coil and the small voltage change from the flux change is recorded",
+          "The NMR shift of an inert reference is compared between pure solvent and the paramagnetic solution"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Non-Dilute Magnetism & Super-Exchange",
+        q: "Why can a ~90° M–O–M′ bridge favour ferromagnetic super-exchange through the bridging oxygen?",
+        options: [
+          "The two oxygen p orbitals overlap fully, so the electrons pair up with opposite spins",
+          "The two oxygen p orbitals involved are orthogonal, so the electrons they interact with must have the same (parallel) spin",
+          "Oxygen s orbitals dominate at 90°, which forces the spins on the two metals to align",
+          "A direct M–M bond forms at 90°, which always aligns the spins on both metals"
+        ],
+        answer: 1
+      },
+      {
+        topic: "Non-Dilute Magnetism & Super-Exchange",
+        q: "Which grouping of susceptibility methods by their physical basis is correct?",
+        options: [
+          "Gouy and Faraday: force on a sample in a field gradient; SQUID: induction (flux change in a coil); Evans: NMR shift of a reference",
+          "Gouy and Evans: force in a field gradient; Faraday: induction; SQUID: NMR shift",
+          "Gouy: induction; Faraday and SQUID: force in a field gradient; Evans: NMR shift",
+          "All four measure the force on a sample; they differ only in sample shape"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Non-Dilute Magnetism & Super-Exchange",
+        q: "Which method gives the highest accuracy from a very small sample, and what is its main drawback?",
+        options: [
+          "Gouy; it needs about 10 mg of uniformly packed sample",
+          "SQUID; the instrumentation is extremely expensive",
+          "Faraday; the packing must be uniform along the sample tube",
+          "Evans NMR; it needs a non-uniform field gradient"
+        ],
+        answer: 1
+      },
+      {
+        topic: "Non-Dilute Magnetism & Super-Exchange",
+        q: "What is the basis and main requirement of the Evans NMR method?",
+        options: [
+          "A solid sample: the mass change of the sample with the field on versus off gives the force",
+          "A single crystal: the induced voltage in a coil gives the flux change",
+          "A solution: the paramagnetic solute shifts an NMR reference signal relative to an inert reference in pure solvent",
+          "A powder in a uniform field: the force on the sample depends only on its mass"
+        ],
+        answer: 2
+      },
+      {
+        topic: "Non-Dilute Magnetism & Super-Exchange",
+        q: "What data are needed to obtain the exchange coupling constant J for a dimer, and how are they processed?",
+        options: [
+          "μ<sub>eff</sub> at one temperature only, compared with the spin-only value, with J given by the difference",
+          "χ<sub>m</sub> versus applied field only, with J given by the slope",
+          "The IR ν(M–O–M) frequency, since J is proportional to the stretching frequency",
+          "χ<sub>m</sub> (or μ<sub>eff</sub>) versus T, corrected for diamagnetism with Pascal's constants, then fitted to a spin-exchange model; the sign of J gives the coupling type"
+        ],
+        answer: 3
+      },
+      {
+        topic: "Non-Dilute Magnetism & Super-Exchange",
+        q: "A [M(H<sub>2</sub>O)<sub>5</sub>(μ-O)Cu(II)(H<sub>2</sub>O)<sub>5</sub>]<sup>2+</sup> dimer with a 90° M–O–Cu angle is antiferromagnetic. What type of unpaired electrons must M have?",
+        options: [
+          "t<sub>2g</sub> (e.g. Ti(III)), since 90° t<sub>2g</sub>–e<sub>g</sub> coupling is antiferromagnetic",
+          "e<sub>g</sub> (e.g. Ni(II)), since 90° e<sub>g</sub>–e<sub>g</sub> coupling is antiferromagnetic",
+          "e<sub>g</sub> (e.g. Ni(II)), since 90° t<sub>2g</sub>–e<sub>g</sub> coupling is ferromagnetic",
+          "t<sub>2g</sub> (e.g. Ti(III)), since 90° t<sub>2g</sub>–e<sub>g</sub> coupling is ferromagnetic"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Non-Dilute Magnetism & Super-Exchange",
+        q: "[M′(H<sub>2</sub>O)<sub>5</sub>(μ-O)Fe(III)(CN)<sub>5</sub>] (low-spin Fe(III), 180°) is ferromagnetic. What type of unpaired electrons must M′ have?",
+        options: [
+          "t<sub>2g</sub> (e.g. Ti(III)), since 180° t<sub>2g</sub>–t<sub>2g</sub> coupling is ferromagnetic",
+          "e<sub>g</sub> (e.g. Ni(II) or Cu(II)), since 180° e<sub>g</sub>–t<sub>2g</sub> coupling is ferromagnetic",
+          "e<sub>g</sub> (e.g. Cu(II)), since 180° e<sub>g</sub>–t<sub>2g</sub> coupling is antiferromagnetic",
+          "None; a diamagnetic M′ such as Zn(II) induces ferromagnetism in the dimer"
+        ],
+        answer: 1
+      },
+      // --- Carbonyls, π-Acceptors & 18e⁻ Rule (21) ---
+      {
+        topic: "Carbonyls, π-Acceptors & 18e⁻ Rule",
+        q: "In synergic M–CO bonding, what orbital interactions occur and how do they change bond lengths and IR frequencies relative to free CO (2143 cm<sup>−1</sup>)?",
+        options: [
+          "CO π-donates into metal d and metal σ-accepts from C; M–C lengthens and ν(CO) rises above 2143 cm<sup>−1</sup>",
+          "CO σ-donates from O lone pair and metal π-back-donates into CO σ*; C–O shortens and ν(CO) rises above 2143 cm<sup>−1</sup>",
+          "CO σ-donates from C and metal π-back-donates into CO π*; M–C strengthens and ν(CO) drops below 2143 cm<sup>−1</sup>",
+          "CO π-accepts into metal s and metal σ-donates into CO 5σ; M–C weakens and ν(CO) stays near 2143 cm<sup>−1</sup>"
+        ],
+        answer: 2
+      },
+      {
+        topic: "Carbonyls, π-Acceptors & 18e⁻ Rule",
+        q: "How do metal charge, co-ligands, and bridging modes shift the IR stretching frequency ν(CO)?",
+        options: [
+          "Positive charge or PF<sub>3</sub> lowers ν(CO); negative charge or PEt<sub>3</sub> raises ν(CO); μ<sub>3</sub>-CO &gt; μ<sub>2</sub>-CO &gt; terminal",
+          "Positive charge or PEt<sub>3</sub> raises ν(CO); negative charge or PF<sub>3</sub> lowers ν(CO); terminal &gt; μ<sub>2</sub>-CO &gt; μ<sub>3</sub>-CO",
+          "Positive charge or PF<sub>3</sub> raises ν(CO); negative charge or PEt<sub>3</sub> lowers ν(CO); μ<sub>3</sub>-CO &gt; μ<sub>2</sub>-CO &gt; terminal",
+          "Positive charge or PF<sub>3</sub> raises ν(CO); negative charge or PEt<sub>3</sub> lowers ν(CO); terminal &gt; μ<sub>2</sub>-CO &gt; μ<sub>3</sub>-CO"
+        ],
+        answer: 3
+      },
+      {
+        topic: "Carbonyls, π-Acceptors & 18e⁻ Rule",
+        q: "Which sequence ranks these carbonyl complexes in order of increasing ν(CO) stretching frequency?",
+        options: [
+          "[Cr(PEt<sub>3</sub>)(CO)<sub>5</sub>] &lt; [Cr(PPh<sub>3</sub>)(CO)<sub>5</sub>] &lt; [Cr(CO)<sub>6</sub>] &lt; [Mn(CO)<sub>6</sub>]<sup>+</sup>",
+          "[Mn(CO)<sub>6</sub>]<sup>+</sup> &lt; [Cr(CO)<sub>6</sub>] &lt; [Cr(PPh<sub>3</sub>)(CO)<sub>5</sub>] &lt; [Cr(PEt<sub>3</sub>)(CO)<sub>5</sub>]",
+          "[Cr(PPh<sub>3</sub>)(CO)<sub>5</sub>] &lt; [Cr(PEt<sub>3</sub>)(CO)<sub>5</sub>] &lt; [Mn(CO)<sub>6</sub>]<sup>+</sup> &lt; [Cr(CO)<sub>6</sub>]",
+          "[Cr(CO)<sub>6</sub>] &lt; [Cr(PEt<sub>3</sub>)(CO)<sub>5</sub>] &lt; [Cr(PPh<sub>3</sub>)(CO)<sub>5</sub>] &lt; [Mn(CO)<sub>6</sub>]<sup>+</sup>"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Carbonyls, π-Acceptors & 18e⁻ Rule",
+        q: "How many IR-active ν(CO) bands distinguish <i>fac</i>/<i>mer</i>-[M(CO)<sub>3</sub>L<sub>3</sub>] and <i>cis</i>/<i>trans</i>-[M(CO)<sub>4</sub>L<sub>2</sub>] isomers?",
+        options: [
+          "<i>fac</i>: 3 bands; <i>mer</i>: 2 bands; <i>trans</i>: 4 bands; <i>cis</i>: 1 band",
+          "<i>fac</i>: 2 bands; <i>mer</i>: 3 bands; <i>trans</i>: 1 band; <i>cis</i>: 4 bands",
+          "<i>fac</i>: 1 band; <i>mer</i>: 2 bands; <i>trans</i>: 2 bands; <i>cis</i>: 3 bands",
+          "<i>fac</i>: 2 bands; <i>mer</i>: 4 bands; <i>trans</i>: 1 band; <i>cis</i>: 2 bands"
+        ],
+        answer: 1
+      },
+      {
+        topic: "Carbonyls, π-Acceptors & 18e⁻ Rule",
+        q: "Which sequence ranks these isoelectronic/related ligands in order of increasing π-acceptor ability?",
+        options: [
+          "NO<sup>+</sup> &lt; CS &lt; CO &lt; N<sub>2</sub> &lt; CH<sub>3</sub>NC &lt; CN<sup>−</sup>",
+          "CN<sup>−</sup> &lt; N<sub>2</sub> &lt; CH<sub>3</sub>NC &lt; CS &lt; CO &lt; NO<sup>+</sup>",
+          "CN<sup>−</sup> &lt; CH<sub>3</sub>NC &lt; N<sub>2</sub> &lt; CO &lt; CS &lt; NO<sup>+</sup>",
+          "CH<sub>3</sub>NC &lt; CN<sup>−</sup> &lt; CO &lt; N<sub>2</sub> &lt; NO<sup>+</sup> &lt; CS"
+        ],
+        answer: 2
+      },
+      {
+        topic: "Carbonyls, π-Acceptors & 18e⁻ Rule",
+        q: "Which comparison correctly distinguishes linear and bent nitrosyl (NO) ligands under the neutral electron-counting method?",
+        options: [
+          "Linear (~180°): 1e<sup>−</sup>, ν(NO) 1520–1720 cm<sup>−1</sup>; bent (~120°): 3e<sup>−</sup>, ν(NO) 1650–1900 cm<sup>−1</sup>",
+          "Linear (~180°): 2e<sup>−</sup>, ν(NO) 1650–1900 cm<sup>−1</sup>; bent (~120°): 2e<sup>−</sup>, ν(NO) 1520–1720 cm<sup>−1</sup>",
+          "Linear (~180°): 3e<sup>−</sup>, ν(NO) 1520–1720 cm<sup>−1</sup>; bent (~120°): 1e<sup>−</sup>, ν(NO) 1650–1900 cm<sup>−1</sup>",
+          "Linear (~180°): 3e<sup>−</sup>, ν(NO) 1650–1900 cm<sup>−1</sup>; bent (~120°): 1e<sup>−</sup>, ν(NO) 1520–1720 cm<sup>−1</sup>"
+        ],
+        answer: 3
+      },
+      {
+        topic: "Carbonyls, π-Acceptors & 18e⁻ Rule",
+        q: "How do isonitrile (C≡NR) and nitrile (N≡CR) ligands compare as σ-donors and π-acceptors?",
+        options: [
+          "Isonitrile is both the better σ-donor and better π-acceptor, binding through the less electronegative C atom",
+          "Nitrile is both the better σ-donor and better π-acceptor, binding through the more electronegative N atom",
+          "Isonitrile is the better σ-donor, while nitrile is the stronger π-acceptor due to its lower-lying π* orbital",
+          "Nitrile is the better σ-donor, while isonitrile is the stronger π-acceptor because N withdraws electron density"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Carbonyls, π-Acceptors & 18e⁻ Rule",
+        q: "Why is it easy to displace 1–2 CO ligands from M(CO)<sub>6</sub>, yet hard to substitute further (except with PF<sub>3</sub>)?",
+        options: [
+          "Incoming σ-donors lower electron density on M, weakening remaining M–CO bonds; PF<sub>3</sub> destabilises the metal",
+          "Incoming donors enrich M and strengthen remaining M–CO bonds (plus bulk); PF<sub>3</sub> matches CO π-acidity",
+          "M–CO bonds shorten after the third CO leaves via ring slippage; PF<sub>3</sub> limits steric congestion",
+          "CO substitution switches associative after two replacements; PF<sub>3</sub> acts as a strong σ-donor like PEt<sub>3</sub>"
+        ],
+        answer: 1
+      },
+      {
+        topic: "Carbonyls, π-Acceptors & 18e⁻ Rule",
+        q: "How are phosphine ligand sterics and electronics quantified, and which cone-angle ordering is correct?",
+        options: [
+          "Tolman electronic parameter (cone angle θ): P(t-Bu)<sub>3</sub> &lt; PCy<sub>3</sub> &lt; PPh<sub>3</sub> &lt; PMe<sub>3</sub>; TEP from [Fe(CO)<sub>4</sub>(PR<sub>3</sub>)]",
+          "Tolman cone angle (electronics) and TEP (sterics from ν(CO) of [Cr(CO)<sub>5</sub>(PR<sub>3</sub>)]); PMe<sub>3</sub> &lt; PCy<sub>3</sub> &lt; PPh<sub>3</sub> &lt; P(t-Bu)<sub>3</sub>",
+          "Tolman cone angle θ (PMe<sub>3</sub> 118° &lt; PPh<sub>3</sub> 145° &lt; PCy<sub>3</sub> 170° &lt; P(t-Bu)<sub>3</sub> 182°); TEP from ν(CO) of [Ni(CO)<sub>3</sub>(PR<sub>3</sub>)]",
+          "Tolman cone angle θ (PMe<sub>3</sub> 118° &lt; PCy<sub>3</sub> 145° &lt; PPh<sub>3</sub> 170° &lt; P(t-Bu)<sub>3</sub> 182°); TEP from ν(CO) of [Ni(CO)<sub>4</sub>]"
+        ],
+        answer: 2
+      },
+      {
+        topic: "Carbonyls, π-Acceptors & 18e⁻ Rule",
+        q: "Which set correctly states the neutral-method electron-counting contributions and three common exceptions to the 18e<sup>−</sup> rule?",
+        options: [
+          "X/R/H = 2e<sup>−</sup>; CO/PR<sub>3</sub> = 2e<sup>−</sup>; μ-CO = 2e<sup>−</sup>/M; exceptions: 18e<sup>−</sup> octahedral, low-OS late metals, small ligands",
+          "X/R/H = 1e<sup>−</sup>; CO/PR<sub>3</sub> = 1e<sup>−</sup>; η<sup>n</sup> = 2n e<sup>−</sup>; exceptions: 14e<sup>−</sup> d<sup>6</sup> metals, mid-row carbonyls, chelating phosphines",
+          "X/R/H = 1e<sup>−</sup>; CO/PR<sub>3</sub> = 2e<sup>−</sup>; M–M = 2e<sup>−</sup>/M; exceptions: 16e<sup>−</sup> d<sup>4</sup> square planar, late-metal hydrides, CO",
+          "X/R/H = 1e<sup>−</sup>; CO/PR<sub>3</sub> = 2e<sup>−</sup>; η<sup>n</sup> = n e<sup>−</sup>; μ-CO/M–M = 1e<sup>−</sup>/M; exceptions: 16e<sup>−</sup> d<sup>8</sup> sq. pl., early high-OS, bulky"
+        ],
+        answer: 3
+      },
+      {
+        topic: "Carbonyls, π-Acceptors & 18e⁻ Rule",
+        q: "How does the valence electron count of an organometallic complex generally predict its ligand-substitution mechanism?",
+        options: [
+          "18e<sup>−</sup> complexes substitute associatively (20e<sup>−</sup> intermediate); 16e<sup>−</sup> complexes substitute dissociatively (14e<sup>−</sup> intermediate)",
+          "18e<sup>−</sup> complexes substitute dissociatively (avoiding 20e<sup>−</sup>); &lt;18e<sup>−</sup> complexes (e.g., 16e<sup>−</sup>) substitute associatively",
+          "Both 18e<sup>−</sup> and 16e<sup>−</sup> complexes substitute associatively whenever π-acceptor ligands like CO are displaced",
+          "Both 18e<sup>−</sup> and 16e<sup>−</sup> complexes substitute via homolytic M–L cleavage whenever strong σ-donors are present"
+        ],
+        answer: 1
+      },
+      {
+        topic: "Carbonyls, π-Acceptors & 18e⁻ Rule",
+        q: "Which reaction sequence correctly describes the classic chemistry of Mn<sub>2</sub>(CO)<sub>10</sub> with Na/Hg, Br<sub>2</sub>, HBr, MeI, and <sup>13</sup>CO?",
+        options: [
+          "Na/Hg → Mn(CO)<sub>5</sub>Br; Br<sub>2</sub> → Na[Mn(CO)<sub>5</sub>]; +MeI → [Mn(CO)<sub>5</sub>(CH<sub>3</sub>)]<sup>−</sup>; +<sup>13</sup>CO → Mn(CO)<sub>5</sub>(<sup>13</sup>C(O)CH<sub>3</sub>)",
+          "Na/Hg → Na[Mn(CO)<sub>5</sub>]; Br<sub>2</sub> → Mn<sub>2</sub>(CO)<sub>8</sub>Br<sub>2</sub>; +HBr → H<sub>2</sub>Mn(CO)<sub>5</sub>; +MeI → Mn(CO)<sub>5</sub>(CH<sub>3</sub>) + <sup>13</sup>CO → trans acyl",
+          "Na/Hg → Na[Mn(CO)<sub>5</sub>]; Br<sub>2</sub> → Mn(CO)<sub>5</sub>Br; anion + HBr → HMn(CO)<sub>5</sub>; +MeI → Mn(CO)<sub>5</sub>Me; +<sup>13</sup>CO → cis-<sup>13</sup>CO acyl",
+          "Na/Hg → Na<sub>2</sub>[Mn(CO)<sub>4</sub>]; Br<sub>2</sub> → Mn(CO)<sub>5</sub>Br; +HBr → HMn(CO)<sub>5</sub>; +MeI → Mn(CO)<sub>4</sub>(CH<sub>3</sub>); +<sup>13</sup>CO → mer-<sup>13</sup>CO acyl"
+        ],
+        answer: 2
+      },
+      {
+        topic: "Carbonyls, π-Acceptors & 18e⁻ Rule",
+        q: "Why are IR and Raman spectroscopy more useful than X-ray diffraction for studying M–CO bonding?",
+        options: [
+          "IR/Raman need a single crystal and give only bond lengths, whereas X-ray quickly shows the ν(C–O) and ν(M–C) shifts",
+          "X-ray shows ν(C–O) and ν(M–C) both falling as back-donation grows, while IR cannot detect M–C",
+          "X-ray needs a single crystal and gives only bond lengths, whereas IR/Raman quickly show ν(C–O) falling and ν(M–C) rising as back-donation grows",
+          "IR/Raman detect only CO σ-donation and cannot reveal the extent of back-donation"
+        ],
+        answer: 2
+      },
+      {
+        topic: "Carbonyls, π-Acceptors & 18e⁻ Rule",
+        q: "Why is 18 electrons the point of maximum stability for a first-row transition-metal complex?",
+        options: [
+          "Nine valence orbitals (5 d, 1 s, 3 p) hold 18 e⁻; fewer makes the complex too inert to react, and more forces electrons into 4d orbitals",
+          "Nine valence orbitals (5 d, 4 p) hold 18 e⁻; fewer leaves the complex open to attack, and more fills the 4s shell",
+          "Eighteen electrons matches the noble-gas core of the metal whatever the ligands, so any other count is unstable",
+          "Nine valence orbitals (5 d, 1 s, 3 p) hold 18 e⁻; fewer leaves the complex open to attack, and more forces electrons into antibonding orbitals"
+        ],
+        answer: 3
+      },
+      {
+        topic: "Carbonyls, π-Acceptors & 18e⁻ Rule",
+        q: "What mainly determines whether a carbonyl ligand is terminal or bridging, and how does bridging affect the C–O bond?",
+        options: [
+          "The metal–metal bond length; more bridging raises π* occupancy, so the C–O bond weakens",
+          "The metal–metal bond length; more bridging lowers π* occupancy, so the C–O bond strengthens",
+          "The metal oxidation state alone; bridging leaves π* occupancy and C–O strength unchanged",
+          "The cone angle of the co-ligands; more bridging raises π* occupancy, so the C–O bond strengthens"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Carbonyls, π-Acceptors & 18e⁻ Rule",
+        q: "How does the identity of the halide affect the stability of metal carbonyl halide complexes?",
+        options: [
+          "Fluoride complexes are the most stable and iodide complexes the least stable",
+          "Iodide complexes are the most stable and fluoride complexes the least stable",
+          "All halides give equal stability, since the halide binds only weakly to the metal",
+          "Chloride complexes are the most stable, with both fluoride and iodide being unstable"
+        ],
+        answer: 1
+      },
+      {
+        topic: "Carbonyls, π-Acceptors & 18e⁻ Rule",
+        q: "What do complexes that cannot reach 18 e⁻ as a single unit often do, and what is the stable electron count for a multi-metal complex?",
+        options: [
+          "They lose ligands until 16 e⁻ is reached; the stable total is a multiple of 16 e⁻",
+          "They dimerise through M–M bonds or bridging ligands; the stable total is a multiple of 9 e⁻",
+          "They dimerise through M–M bonds or bridging ligands; the stable total is a multiple of 18 e⁻",
+          "They add an extra CO on each metal; the stable total is always exactly 18 e⁻ per cluster"
+        ],
+        answer: 2
+      },
+      {
+        topic: "Carbonyls, π-Acceptors & 18e⁻ Rule",
+        q: "[Mn(CO)<sub>5</sub>(C(O)CH<sub>3</sub>)] shows IR bands at 2115, 2011, 2001 and 1664 cm<sup>−1</sup>. How is the 1664 cm<sup>−1</sup> band assigned?",
+        options: [
+          "The acyl C=O stretch, far below terminal M–CO because it is an organic, ketone-like C=O",
+          "A bridging CO between two Mn centres",
+          "A free CO molecule dissolved in the solution",
+          "A bent-nitrosyl N–O stretch"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Carbonyls, π-Acceptors & 18e⁻ Rule",
+        q: "What is formed when Mn<sub>2</sub>(CO)<sub>10</sub> reacts with Br<sub>2</sub>?",
+        options: [
+          "2 Na[Mn(CO)<sub>5</sub>], as the Mn–Mn bond is cleaved and Mn(0) is reduced to Mn(−I)",
+          "2 Mn(CO)<sub>5</sub>Br, as the Mn–Mn bond is cleaved and Mn(0) is oxidised to Mn(I)",
+          "2 HMn(CO)<sub>5</sub>, as bromine acts as a hydride source",
+          "2 Mn(CO)<sub>5</sub>(CH<sub>3</sub>), as bromine delivers a methyl group"
+        ],
+        answer: 1
+      },
+      {
+        topic: "Carbonyls, π-Acceptors & 18e⁻ Rule",
+        q: "Why are the ν(CO) values in fac-[Mo(PF<sub>3</sub>)<sub>3</sub>(CO)<sub>3</sub>] higher than in fac-[Mo(PEt<sub>3</sub>)<sub>3</sub>(CO)<sub>3</sub>]?",
+        options: [
+          "PF<sub>3</sub> is a stronger σ-donor than PEt<sub>3</sub>, so Mo is more electron-rich and back-donates more to CO",
+          "PEt<sub>3</sub> is a stronger π-acceptor than PF<sub>3</sub>, so it removes electron density from the CO ligands",
+          "PF<sub>3</sub> is a strong π-acceptor that competes with CO for back-donation, whereas PEt<sub>3</sub> is a strong σ-donor that enriches Mo",
+          "The two phosphines have identical electronic effects; only the cone angle differs"
+        ],
+        answer: 2
+      },
+      {
+        topic: "Carbonyls, π-Acceptors & 18e⁻ Rule",
+        q: "In cis-[IrCl(CO)<sub>2</sub>L], which L gives the most electron-rich Ir, the lowest ν(CO) and the easiest oxidative addition?",
+        options: [
+          "L = CS, the strongest π-acceptor of the series",
+          "L = PPh<sub>3</sub>, as the bulkiest phosphine pushes the most density onto Ir",
+          "L = CO, as it makes the complex neutral and symmetrical",
+          "L = P(C<sub>4</sub>H<sub>9</sub>)<sub>3</sub>, the strongest σ-donor of the series"
+        ],
+        answer: 3
+      },
+      // --- Hydrides, Dihydrogen & Metal Alkyls (15) ---
+      {
+        topic: "Hydrides, Dihydrogen & Metal Alkyls",
+        q: "Which metal and co-ligand environments favour an acidic metal hydride versus a hydridic metal hydride?",
+        options: [
+          "Acidic: electropositive early metals + σ-donors (PEt<sub>3</sub>); hydridic: late metals + π-acceptors (CO)",
+          "Acidic: high-OS early metals + Cp* ligands; hydridic: anionic late metals + bridging μ-CO ligands",
+          "Acidic: neutral 16e<sup>−</sup> metals + phosphites; hydridic: cationic 18e<sup>−</sup> metals + nitrosyl (NO<sup>+</sup>) ligands",
+          "Acidic: electronegative late metals + π-acceptors (CO, e.g. HMn(CO)<sub>5</sub>); hydridic: early metals + PEt<sub>3</sub>"
+        ],
+        answer: 3
+      },
+      {
+        topic: "Hydrides, Dihydrogen & Metal Alkyls",
+        q: "How are transition-metal hydrides typically identified by <sup>1</sup>H NMR and diffraction methods?",
+        options: [
+          "Upfield <sup>1</sup>H NMR (−5 to −10 ppm; d<sup>0</sup> Cp<sub>2</sub>ZrH<sub>2</sub> +7.5 ppm); neutron diffraction locates H accurately",
+          "Downfield <sup>1</sup>H NMR (+12 to +18 ppm; d<sup>0</sup> Cp<sub>2</sub>ZrH<sub>2</sub> −9 ppm); X-ray diffraction locates H precisely",
+          "Upfield <sup>1</sup>H NMR (−5 to −10 ppm); X-ray diffraction beats neutron diffraction for locating light H nuclei",
+          "Alkyl region <sup>1</sup>H NMR (+1 to +4 ppm); both X-ray and neutron diffraction fail to detect bridging M–H"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Hydrides, Dihydrogen & Metal Alkyls",
+        q: "What bonding interactions stabilise an η<sup>2</sup>-H<sub>2</sub> complex, and what shifts it into a classical dihydride?",
+        options: [
+          "H<sub>2</sub> σ* → empty M d and M d → H<sub>2</sub> σ; weak back-donation cleaves H–H to give a classical dihydride",
+          "H<sub>2</sub> σ → empty M d and M d → H<sub>2</sub> σ*; strong back-donation (PMe<sub>3</sub>) cleaves H–H to dihydride",
+          "H<sub>2</sub> σ → empty M d with minimal back-donation; π-acceptors (CO) cleave H–H to give a dihydride",
+          "M d → H<sub>2</sub> σ* back-donation; strong π-acceptors push electron density into H<sub>2</sub> to give dihydride"
+        ],
+        answer: 1
+      },
+      {
+        topic: "Hydrides, Dihydrogen & Metal Alkyls",
+        q: "Which experimental signatures distinguish a non-classical η<sup>2</sup>-H<sub>2</sub> complex from a classical dihydride M(H)<sub>2</sub>?",
+        options: [
+          "η<sup>2</sup>-H<sub>2</sub>: long <sup>1</sup>H NMR T<sub>1</sub>, small J<sub>HD</sub> (&lt;2 Hz), and long H–H distance (~1.6–2.0 Å by neutron diffraction)",
+          "η<sup>2</sup>-H<sub>2</sub>: short <sup>1</sup>H NMR T<sub>1</sub>, small J<sub>HD</sub> (&lt;2 Hz), and long H–H distance (~1.4–1.6 Å by X-ray diffraction)",
+          "η<sup>2</sup>-H<sub>2</sub>: very short <sup>1</sup>H NMR T<sub>1</sub>, large J<sub>HD</sub> (20–35 Hz vs &lt;2 Hz), and short H–H distance (~0.8–1.0 Å)",
+          "η<sup>2</sup>-H<sub>2</sub>: very long <sup>1</sup>H NMR T<sub>1</sub>, large J<sub>HD</sub> (20–35 Hz), and absence of any signal in <sup>1</sup>H NMR spectra"
+        ],
+        answer: 2
+      },
+      {
+        topic: "Hydrides, Dihydrogen & Metal Alkyls",
+        q: "Which list gives four valid synthetic routes to transition-metal alkyl complexes?",
+        options: [
+          "Metalate + CO; alkane protonation; alkyne cycloaddition; reductive elimination of R–X",
+          "Hydride + CO<sub>2</sub>; metal oxide + H<sub>2</sub>; nucleophilic attack on Cp; β-hydride elimination of alkene",
+          "Metalate + HBr; transmetallation with NaCl; alkene dissociation; ligand-to-metal charge transfer",
+          "Metalate + RX; transmetallation (TiCl<sub>4</sub> + 4 MeLi); alkene insertion into M–H; oxidative addition of RX"
+        ],
+        answer: 3
+      },
+      {
+        topic: "Hydrides, Dihydrogen & Metal Alkyls",
+        q: "What are the three strict geometric and electronic requirements for β-hydride elimination from a metal alkyl?",
+        options: [
+          "A β-hydrogen, a <i>cis</i> vacant site (≤16e<sup>−</sup>), and a <i>syn</i>-coplanar M–C–C–H torsion angle (~0°)",
+          "An α-hydrogen, an 18e<sup>−</sup> saturated metal centre, and an <i>anti</i>-periplanar M–C–C–H angle (180°)",
+          "A β-hydrogen, a <i>trans</i> vacant site (16e<sup>−</sup>), and a perpendicular M–C–C–H torsion angle (90°)",
+          "A γ-hydrogen, a d<sup>0</sup> early metal centre, and a rigid bridging ring locking the C–C bond"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Hydrides, Dihydrogen & Metal Alkyls",
+        q: "What is an agostic interaction, and which spectroscopic signs reveal it?",
+        options: [
+          "A 2-centre 2e<sup>−</sup> M–H ionic bond; shows downfield <sup>1</sup>H NMR shift, higher <sup>1</sup>J<sub>CH</sub>, and higher IR ν(C–H)",
+          "A 3-centre 2e<sup>−</sup> M···H–C bond (arrested β-H elimination); upfield <sup>1</sup>H NMR, lower <sup>1</sup>J<sub>CH</sub>, lower IR ν(C–H)",
+          "A 3-centre 4e<sup>−</sup> C–H···L hydrogen bond; shows downfield <sup>1</sup>H NMR shift, unchanged <sup>1</sup>J<sub>CH</sub>, higher IR ν(C–H)",
+          "A weak dispersion contact with a γ-CH<sub>3</sub> group; shows no NMR shift change and higher IR ν(C–H)"
+        ],
+        answer: 1
+      },
+      {
+        topic: "Hydrides, Dihydrogen & Metal Alkyls",
+        q: "Which set accurately lists four strategies used to prevent β-hydride elimination in metal alkyl complexes?",
+        options: [
+          "Use ethyl/propyl ligands; lower electron count to 12e<sup>−</sup>; use flexible chains; pick d<sup>8</sup> late metals",
+          "Use isopropyl ligands; add PF<sub>3</sub> π-acceptors; remove chelate rings; heat strongly above 100 °C",
+          "Alkyls lacking β-H (Me, CH<sub>2</sub>Ph, neopentyl); 18e<sup>−</sup> saturation; rigid rings/chelates; d<sup>0</sup> metal",
+          "Add β-halide substituents; raise pressure with H<sub>2</sub>; switch to polar protic solvents; use d<sup>6</sup> anions"
+        ],
+        answer: 2
+      },
+      {
+        topic: "Hydrides, Dihydrogen & Metal Alkyls",
+        q: "When β-hydride elimination is structurally impossible (such as in a metal methyl M–CH<sub>3</sub>), how can the complex still decompose?",
+        options: [
+          "γ-hydride elimination to an alkene, or concerted reductive elimination of CO and CH<sub>4</sub>",
+          "Ring-slippage isomerisation to a π-allyl, or associative displacement of CH<sub>3</sub><sup>+</sup> by H<sub>2</sub>",
+          "Concerted [2+2] cycloaddition with N<sub>2</sub>, or base-induced disproportionation to M<sup>0</sup> and C<sub>2</sub>H<sub>4</sub>",
+          "α-hydride elimination (M–CH<sub>3</sub> → M(H)=CH<sub>2</sub>), M–C bond homolysis, or reaction with O<sub>2</sub>/H<sub>2</sub>O"
+        ],
+        answer: 3
+      },
+      {
+        topic: "Hydrides, Dihydrogen & Metal Alkyls",
+        q: "In the outer-sphere transfer [Ru–H] + [NR<sub>3</sub>H]<sup>+</sup> + R<sub>2</sub>C=O → [Ru] + NR<sub>3</sub> + R<sub>2</sub>(H)C–OH, what is the key feature?",
+        options: [
+          "The ketone first coordinates to Ru and inserts into the Ru–H bond by migratory insertion",
+          "Ru undergoes oxidative addition of the O–H bond of the alcohol product",
+          "The ketone is reduced by β-hydride elimination from NR<sub>3</sub>H<sup>+</sup>",
+          "The hydride and proton are delivered to the C=O without the substrate binding to the metal"
+        ],
+        answer: 3
+      },
+      {
+        topic: "Hydrides, Dihydrogen & Metal Alkyls",
+        q: "Cp<sub>2</sub>Zr(H)Cl + RCH=CH<sub>2</sub> → Cp<sub>2</sub>ZrCl(CH<sub>2</sub>CH<sub>2</sub>R) is an example of which reaction, and what does it give?",
+        options: [
+          "Migratory insertion of the alkene into the Zr–H bond, giving a metal alkyl",
+          "β-Hydride elimination from the alkene, giving a metal alkylidene",
+          "Oxidative addition of an alkene C–H bond, giving a Zr(VI) alkyl hydride",
+          "Transmetallation of the alkene onto zirconium, releasing a free alkane"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Hydrides, Dihydrogen & Metal Alkyls",
+        q: "Why are transition-metal alkyls generally hard to isolate even though they are thermodynamically stable?",
+        options: [
+          "They are kinetically stable but thermodynamically unstable, so they decompose on standing",
+          "They are kinetically unstable because a low-energy β-hydride elimination pathway is almost always available",
+          "Strong M–C bonds make the alkyl very hydridic, so trace water rapidly protonates it",
+          "Metal alkyls are normally 20 e⁻ species and so readily lose a ligand by dissociation"
+        ],
+        answer: 1
+      },
+      {
+        topic: "Hydrides, Dihydrogen & Metal Alkyls",
+        q: "Which alkyl complex cannot undergo β-hydride elimination, and why?",
+        options: [
+          "cis-[Pd(PBu<sub>3</sub>)<sub>2</sub>(CH<sub>2</sub>CH<sub>2</sub>CH<sub>2</sub>CH<sub>3</sub>)<sub>2</sub>]: its butyl ligands contain no β-hydrogens",
+          "[Pt(PPh<sub>3</sub>)<sub>2</sub>(CH<sub>2</sub>CH<sub>3</sub>)Cl]: square-planar complexes never have a cis vacant site",
+          "[Fe(Cp)(bipy)(CH<sub>2</sub>CH<sub>3</sub>)]: it is 18 e⁻ with no vacant cis site",
+          "[Zr(Cp)<sub>2</sub>(CH<sub>2</sub>CH<sub>3</sub>)Cl]: a d<sup>0</sup> metal cannot form an M–H bond"
+        ],
+        answer: 2
+      },
+      {
+        topic: "Hydrides, Dihydrogen & Metal Alkyls",
+        q: "Which pairing of target alkyl and sensible synthetic route is correct?",
+        options: [
+          "Ti(CH<sub>3</sub>)<sub>4</sub> from a Ti carbonyl metalate + MeI; Mn(CO)<sub>5</sub>CH<sub>3</sub> from MnCl<sub>2</sub> + MeLi",
+          "Ti(CH<sub>3</sub>)<sub>4</sub> from Ti metal + CH<sub>4</sub>; Mn(CO)<sub>5</sub>CH<sub>3</sub> from Mn<sub>2</sub>(CO)<sub>10</sub> + MeI directly",
+          "Ti(CH<sub>3</sub>)<sub>4</sub> by alkene insertion into Ti–H; Mn(CO)<sub>5</sub>CH<sub>3</sub> by transmetallation with TiCl<sub>4</sub>",
+          "Ti(CH<sub>3</sub>)<sub>4</sub> from TiCl<sub>4</sub> + MeLi (transmetallation); Mn(CO)<sub>5</sub>CH<sub>3</sub> from Na[Mn(CO)<sub>5</sub>] + MeI"
+        ],
+        answer: 3
+      },
+      {
+        topic: "Hydrides, Dihydrogen & Metal Alkyls",
+        q: "What is the role of the bipy ligand in [Fe(Cp)(bipy)(CH<sub>2</sub>CH<sub>3</sub>)] with respect to β-hydride elimination?",
+        options: [
+          "It is a very bulky ligand that sterically removes the β-hydrogens from the ethyl group",
+          "It is a strong σ-donor that makes the β-hydrogens too hydridic to transfer to Fe",
+          "It deprotonates the β-hydrogen, converting the ethyl group into ethene before elimination",
+          "As a bidentate chelate it fills two sites and completes an 18 e⁻ count, leaving no vacant cis site for β-H elimination"
+        ],
+        answer: 3
+      },
+      // --- Alkenes, Polyenes, Carbenes & Isolobal (16) ---
+      {
+        topic: "Alkenes, Polyenes, Carbenes & Isolobal",
+        q: "In the Dewar–Chatt–Duncanson model for Zeise's salt K[Pt(C<sub>2</sub>H<sub>4</sub>)Cl<sub>3</sub>], what orbital overlaps occur and how is C<sub>2</sub>H<sub>4</sub> oriented?",
+        options: [
+          "Alkene π → empty M d (σ) and filled M d → alkene π* (π-back-donation); C<sub>2</sub>H<sub>4</sub> sits perpendicular to PtCl<sub>3</sub>",
+          "Alkene π* → empty M d (σ) and filled M d → alkene π (π-back-donation); C<sub>2</sub>H<sub>4</sub> lies coplanar with PtCl<sub>3</sub>",
+          "Alkene σ → empty M d (σ) and filled M s → alkene π* (π-back-donation); C<sub>2</sub>H<sub>4</sub> lies coplanar with PtCl<sub>3</sub>",
+          "Alkene π → filled M d (π) and empty M d → alkene σ* (σ-back-donation); C<sub>2</sub>H<sub>4</sub> sits perpendicular to PtCl<sub>3</sub>"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Alkenes, Polyenes, Carbenes & Isolobal",
+        q: "How does strong metal-to-alkene π-back-donation alter the coordinated alkene's structure and spectra?",
+        options: [
+          "Shortens C=C, flattens substituents toward M (sp<sup>2</sup>), raises IR ν(C=C), and shifts <sup>1</sup>H/<sup>13</sup>C NMR downfield",
+          "Lengthens C=C, bends substituents away from M (sp<sup>3</sup>), lowers IR ν(C=C), and shifts <sup>1</sup>H/<sup>13</sup>C NMR upfield",
+          "Lengthens C=C, bends substituents toward M (sp<sup>3</sup>), raises IR ν(C=C), and shifts <sup>1</sup>H/<sup>13</sup>C NMR downfield",
+          "Shortens C=C, bends substituents away from M (sp), lowers IR ν(C=C), and shifts <sup>1</sup>H/<sup>13</sup>C NMR upfield"
+        ],
+        answer: 1
+      },
+      {
+        topic: "Alkenes, Polyenes, Carbenes & Isolobal",
+        q: "Which complex has the stronger metal–alkene bond, K[Pt(C<sub>2</sub>H<sub>4</sub>)Cl<sub>3</sub>] or K[Pt(C<sub>2</sub>F<sub>4</sub>)Cl<sub>3</sub>], and why?",
+        options: [
+          "K[Pt(C<sub>2</sub>H<sub>4</sub>)Cl<sub>3</sub>], because electron-releasing H atoms raise the alkene π energy for better σ-donation",
+          "K[Pt(C<sub>2</sub>H<sub>4</sub>)Cl<sub>3</sub>], because small H atoms avoid steric clashes with the cis chloride ligands on Pt(II)",
+          "K[Pt(C<sub>2</sub>F<sub>4</sub>)Cl<sub>3</sub>], because electronegative F lowers the alkene π* energy, boosting π-back-donation",
+          "K[Pt(C<sub>2</sub>F<sub>4</sub>)Cl<sub>3</sub>], because F lone pairs donate directly into empty Pt 5d orbitals as a 4e<sup>−</sup> bridge"
+        ],
+        answer: 2
+      },
+      {
+        topic: "Alkenes, Polyenes, Carbenes & Isolobal",
+        q: "Which combination of factors produces the highest rotational barrier for a coordinated alkene or alkyne?",
+        options: [
+          "Electron-donating groups (Me, OMe), high-OS metals with CO, and alkenes over alkynes",
+          "Electron-withdrawing groups (F, CN), high-OS d<sup>0</sup> metals with Cl<sup>−</sup>, and alkenes over alkynes",
+          "Electron-donating alkyl groups, rich Ni(0)/PPh<sub>3</sub>, and hindered tetrasubstituted alkenes",
+          "EWG (F, CN, CO<sub>2</sub>Me), rich low-OS metals (Ni(0)/PPh<sub>3</sub> &gt; Pt(II)/Cl<sup>−</sup>), alkynes &gt; alkenes"
+        ],
+        answer: 3
+      },
+      {
+        topic: "Alkenes, Polyenes, Carbenes & Isolobal",
+        q: "How can alkynes and amides (NR<sub>2</sub><sup>−</sup>) act as 4e<sup>−</sup> donors, and what structural clues confirm it?",
+        options: [
+          "Alkynes: 2 orthogonal π orbitals; amides: σ + N lone pair; short M–C/N, bent R–C≡C, planar N",
+          "Alkynes: σ + π*; amides: two σ bonds; long M–C/M–N bonds, linear R–C≡C (~180°), pyramidal N",
+          "Alkynes: bridge two metals; amides: agostic H-bonds; short M–C/N, linear R–C≡C, planar N",
+          "Alkynes: C–H σ bonds; amides: π* overlap; long M–C/M–N bonds, bent R–C≡C (~120°), pyramidal N"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Alkenes, Polyenes, Carbenes & Isolobal",
+        q: "Which statement accurately compares η<sup>1</sup>-allyl and η<sup>3</sup>-allyl ligands and their solution NMR behaviour?",
+        options: [
+          "η<sup>1</sup>-allyl is 3e<sup>−</sup>, η<sup>3</sup>-allyl is 1e<sup>−</sup>; rapid η<sup>3</sup> ⇌ η<sup>1</sup> ⇌ η<sup>3</sup> slippage fixes syn/anti protons separately",
+          "η<sup>1</sup>-allyl is 1e<sup>−</sup> σ-donor, η<sup>3</sup>-allyl is 3e<sup>−</sup> (3 π MOs); η<sup>3</sup> ⇌ η<sup>1</sup> ⇌ η<sup>3</sup> interconverts syn/anti protons",
+          "η<sup>1</sup>-allyl is 2e<sup>−</sup> π-donor, η<sup>3</sup>-allyl is 4e<sup>−</sup> donor; syn and anti protons stay separate on NMR timescale",
+          "Both η<sup>1</sup>- and η<sup>3</sup>-allyl act as 3e<sup>−</sup> donors; rotation around C=C exchanges central CH with terminal CH<sub>2</sub>"
+        ],
+        answer: 1
+      },
+      {
+        topic: "Alkenes, Polyenes, Carbenes & Isolobal",
+        q: "Why is free antiaromatic cyclobutadiene (C<sub>4</sub>H<sub>4</sub>) effectively stabilised when coordinated in [Fe(η<sup>4</sup>-C<sub>4</sub>H<sub>4</sub>)(CO)<sub>3</sub>]?",
+        options: [
+          "Fe(CO)<sub>3</sub> oxidises C<sub>4</sub>H<sub>4</sub> to a 6π dication that behaves as a planar aromatic ring in solution",
+          "CO ligands migrate onto the C<sub>4</sub> ring to generate a saturated bicyclic ligand without strain",
+          "σ-donation and π-back-donation pair the diradicals and add sp<sup>3</sup> character, relieving strain",
+          "Fe(CO)<sub>3</sub> converts η<sup>4</sup>-C<sub>4</sub>H<sub>4</sub> smoothly into a linear 1,3-butadiene ligand via C–C cleavage"
+        ],
+        answer: 2
+      },
+      {
+        topic: "Alkenes, Polyenes, Carbenes & Isolobal",
+        q: "Why do η<sup>5</sup>-indenyl complexes undergo associative ligand substitution orders of magnitude faster than η<sup>5</sup>-Cp analogues (the indenyl effect)?",
+        options: [
+          "Indenyl acts as a 3e<sup>−</sup> donor in the ground state, leaving a permanent vacant site on the metal",
+          "The fused benzene ring destabilises the M–L bond via steric clash, accelerating dissociative CO loss",
+          "η<sup>5</sup> → η<sup>1</sup> cleavage drops the electron count by 4e<sup>−</sup> and destroys aromaticity in the fused benzene ring",
+          "η<sup>5</sup> → η<sup>3</sup> ring slippage opens a 2e<sup>−</sup> vacant site while restoring full aromaticity to the benzene ring"
+        ],
+        answer: 3
+      },
+      {
+        topic: "Alkenes, Polyenes, Carbenes & Isolobal",
+        q: "How does coordinating a benzene ring to the Cr(CO)<sub>3</sub> fragment transform its chemical reactivity compared with free benzene?",
+        options: [
+          "Ring C–H protons become more acidic and the ring activates toward nucleophilic attack",
+          "Ring C–H protons become less acidic and the ring activates toward electrophilic attack",
+          "The ring loses aromaticity and undergoes [4+2] Diels–Alder cycloaddition with dienes",
+          "Cr(CO)<sub>3</sub> blocks ring substitution and directs incoming nucleophiles onto CO oxygen"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Alkenes, Polyenes, Carbenes & Isolobal",
+        q: "Which comparison accurately contrasts Fischer carbenes with Schrock alkylidenes?",
+        options: [
+          "Fischer: triplet, high-OS early metal, nucleophilic C; Schrock: singlet, low-OS late metal + CO, electrophilic C",
+          "Fischer: singlet, low-OS late metal + CO + OR/NR<sub>2</sub>, electrophilic C; Schrock: triplet, high-OS early metal, nucleophilic C",
+          "Fischer: singlet, high-OS early metal + H/alkyl, electrophilic C; Schrock: triplet, low-OS late metal + CO, nucleophilic C",
+          "Fischer: triplet, low-OS late metal + CO + OR, attacked by R<sub>2</sub>C=O; Schrock: singlet, early metal, attacked by RNH<sub>2</sub>"
+        ],
+        answer: 1
+      },
+      {
+        topic: "Alkenes, Polyenes, Carbenes & Isolobal",
+        q: "What defines isolobal fragments, and which trio represents classic isolobal pairs?",
+        options: [
+          "Same molecular weight and dipole moment; CH<sub>3</sub> ↔ Fe(CO)<sub>4</sub>, CH<sub>2</sub> ↔ Co(CO)<sub>3</sub>, CH ↔ Mn(CO)<sub>5</sub>",
+          "Same oxidation state and coordination number; CH<sub>3</sub> ↔ Cr(CO)<sub>6</sub>, CH<sub>2</sub> ↔ Mn(CO)<sub>5</sub>, CH ↔ Fe(CO)<sub>4</sub>",
+          "Matching frontier orbital number, symmetry, energy, occupancy; CH<sub>3</sub> ↔ Mn(CO)<sub>5</sub>, CH<sub>2</sub> ↔ Fe(CO)<sub>4</sub>, CH ↔ Co(CO)<sub>3</sub>",
+          "Same valence electron count and bond length; CH<sub>3</sub> ↔ Co(CO)<sub>4</sub>, CH<sub>2</sub> ↔ Mn(CO)<sub>5</sub>, CH ↔ Ni(CO)<sub>3</sub>"
+        ],
+        answer: 2
+      },
+      {
+        topic: "Alkenes, Polyenes, Carbenes & Isolobal",
+        q: "Why is free cyclobutadiene so unstable, and what does it do above −200 °C?",
+        options: [
+          "It is a strained, aromatic (6 π e⁻) ring that polymerises through its C=C bonds",
+          "It is a strain-free diradical ring that ring-opens to butadiene",
+          "It is a strained, diradical, antiaromatic (4 π e⁻) ring that dimerises by a self-Diels–Alder reaction",
+          "It is a strained antiaromatic ring that picks up H<sub>2</sub> from the air to form cyclobutene"
+        ],
+        answer: 2
+      },
+      {
+        topic: "Alkenes, Polyenes, Carbenes & Isolobal",
+        q: "How does an alkene's π-acceptor ability compare with that of CO, and what happens to the C=C bond order on coordination?",
+        options: [
+          "It back-bonds more than CO, so C=C is weakened to a bond order of about 1 or below",
+          "It back-bonds less than CO, so C=C is strengthened to a bond order above 2",
+          "It acts only as a σ-donor, so the C=C bond order stays at exactly 2",
+          "It back-bonds less than CO, so C=C is weakened but stays between 1 and 2"
+        ],
+        answer: 3
+      },
+      {
+        topic: "Alkenes, Polyenes, Carbenes & Isolobal",
+        q: "Why are strained cyclic and bicyclic alkenes surprisingly stable as ligands?",
+        options: [
+          "Coordination relieves the ring strain by increasing sp<sup>3</sup> character at the carbons",
+          "Coordination relieves the ring strain by increasing sp (linear) character at the carbons",
+          "Coordination relieves the ring strain by breaking the ring open on binding",
+          "Their π* orbitals are very high in energy, which maximises back-donation to the metal"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Alkenes, Polyenes, Carbenes & Isolobal",
+        q: "How are Schrock alkylidenes often synthesised, and how do they behave electronically?",
+        options: [
+          "By β-hydride elimination from alkyl complexes; they behave as singlet 2e⁻ donor/acceptor ligands, like CO",
+          "By α-elimination from alkyl complexes; they behave as triplet carbenes, like metalla-alkenes (M=CR<sub>2</sub>)",
+          "By α-elimination from alkyl complexes; they behave as singlet 2e⁻ donor/acceptor ligands, like CO",
+          "By β-hydride elimination from alkyl complexes; they behave as triplet metalla-alkenes"
+        ],
+        answer: 1
+      },
+      {
+        topic: "Alkenes, Polyenes, Carbenes & Isolobal",
+        q: "Why can an arene ring show different hapticities (η<sup>6</sup>, η<sup>4</sup>, η<sup>2</sup>) in different complexes?",
+        options: [
+          "It always donates 6 e⁻, but the metal–ring distance changes with the oxidation state",
+          "Its hapticity is fixed by ring size, so it always binds through the same carbon atoms",
+          "It binds through as many carbons as are needed to supply the electrons that bring the metal to 18 e⁻",
+          "Lower hapticities arise only when the ring is oxidised to a benzene radical cation"
+        ],
+        answer: 2
+      },
+      // --- Elementary Organometallic Reactions (16) ---
+      {
+        topic: "Elementary Organometallic Reactions",
+        q: "What changes occur in metal oxidation state (ΔOS) and valence electron count (ΔNVE) during oxidative addition (OA) versus reductive elimination (RE)?",
+        options: [
+          "OA: ΔOS = +1, ΔNVE = +2 (16e<sup>−</sup> → 18e<sup>−</sup>); RE: ΔOS = −1, ΔNVE = −2 (18e<sup>−</sup> → 16e<sup>−</sup>)",
+          "OA: ΔOS = −2, ΔNVE = +2 (16e<sup>−</sup> → 18e<sup>−</sup>); RE: ΔOS = +2, ΔNVE = −2 (18e<sup>−</sup> → 16e<sup>−</sup>)",
+          "OA: ΔOS = +2, ΔNVE = −2 (18e<sup>−</sup> → 16e<sup>−</sup>); RE: ΔOS = −2, ΔNVE = +2 (16e<sup>−</sup> → 18e<sup>−</sup>)",
+          "OA: ΔOS = +2, ΔNVE = +2 (16e<sup>−</sup> → 18e<sup>−</sup>); RE: ΔOS = −2, ΔNVE = −2 (18e<sup>−</sup> → 16e<sup>−</sup>)"
+        ],
+        answer: 3
+      },
+      {
+        topic: "Elementary Organometallic Reactions",
+        q: "Which set of metal and ligand properties most strongly favours oxidative addition (OA)?",
+        options: [
+          "Electron-rich, low-OS, 3rd-row metals (Ir &gt; Rh, Pt &gt; Pd), &lt;18e<sup>−</sup>, σ-donors (PMe<sub>3</sub> &gt; PPh<sub>3</sub>), anionic charge",
+          "Electron-poor, high-OS, 1st-row metals (Co &gt; Ir, Ni &gt; Pt), 18e<sup>−</sup>, π-acceptors (CO, PF<sub>3</sub>), cationic charge",
+          "Electron-rich, low-OS, 1st-row metals (Rh &gt; Ir, Pd &gt; Pt), 18e<sup>−</sup>, bulky ligands, neutral charge",
+          "Electron-poor, high-OS, 3rd-row metals (Pt(IV) &gt; Pt(II)), &lt;16e<sup>−</sup>, strong π-acceptors, chelating dppe"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Elementary Organometallic Reactions",
+        q: "How do concerted and S<sub>N</sub>2 oxidative addition mechanisms differ in substrate scope and product stereochemistry?",
+        options: [
+          "Concerted (MeI): 3-centre TS, gives trans product; S<sub>N</sub>2 (H<sub>2</sub>): retains C stereochemistry, gives cis",
+          "Concerted (H<sub>2</sub>, R<sub>3</sub>Si–H): 3-centre TS, cis; S<sub>N</sub>2 (MeI): inverts C, halide adds (often trans)",
+          "Concerted (H<sub>2</sub>): planar 4-centre TS, trans; S<sub>N</sub>2 (MeI): radical chain with racemisation at C",
+          "Concerted (MeI): front-side attack retaining C; S<sub>N</sub>2 (H<sub>2</sub>): protonates M then loses H<sup>−</sup>"
+        ],
+        answer: 1
+      },
+      {
+        topic: "Elementary Organometallic Reactions",
+        q: "Which combination of factors most strongly accelerates reductive elimination (RE)?",
+        options: [
+          "Electron-rich, low-OS metals (Pt(II) &gt; Pt(IV)), 14e<sup>−</sup>, σ-donors (PMe<sub>3</sub>), small ligands, trans geometry",
+          "Electron-poor, high-OS metals (Ir(III) &gt; Ir(I)), 16e<sup>−</sup>, σ-donors, trans-spanning rigid diphosphines",
+          "Electron-poor, high-OS metals (Pt(IV) &gt; Pt(II)), 18e<sup>−</sup>, π-acceptors, bulky ligands, cis geometry (dppe)",
+          "Electron-rich, anionic metals, 18e<sup>−</sup>, non-coordinating counter-ions, unhindered ligands, trans geometry"
+        ],
+        answer: 2
+      },
+      {
+        topic: "Elementary Organometallic Reactions",
+        q: "When Mn(CO)<sub>5</sub>(CH<sub>3</sub>) reacts with labelled <sup>13</sup>CO in 1,1-migratory insertion, where does the <sup>13</sup>CO label appear in the product?",
+        options: [
+          "Inside the acyl carbonyl carbon, because <sup>13</sup>CO inserts directly into the Mn–CH<sub>3</sub> bond",
+          "Scrambled statistically across all equatorial and axial sites plus the new acyl group",
+          "Trans to the new acyl group, because Me migrates to axial CO opposite incoming <sup>13</sup>CO",
+          "Cis to the new acyl group (outside it), trapping the cis vacant site left by Me migration"
+        ],
+        answer: 3
+      },
+      {
+        topic: "Elementary Organometallic Reactions",
+        q: "Why does 1,2-migratory insertion of an alkene into a metal–hydride (M–H) bond always proceed with <i>syn</i> stereochemistry?",
+        options: [
+          "Proceeds via a planar, concerted 4-centre cis-coplanar TS, adding M and H to the same face",
+          "Forms a free carbocation intermediate trapped by hydride attack from the less hindered face",
+          "Proceeds via an anti-periplanar 3-centre TS where M binds before H transfers via solvent",
+          "Alkene dissociates after C–H activation and re-coordinates on the opposite face to metal M"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Elementary Organometallic Reactions",
+        q: "What defines transmetallation in organometallic chemistry, and where is it widely applied?",
+        options: [
+          "Oxidative transfer of R–X from a transition metal to Li/Mg (ΔOS = +2); used in Ullmann coupling",
+          "R transfer from main-group M (Li, Mg, Zn, Sn, Al, B) to TM, no redox; alkyls &amp; cross-coupling",
+          "Exchange of two transition metals in a heterobimetallic cluster (ΔOS = −1); used in hydrogenation",
+          "Reductive transfer of CO ligands from a main-group carbonyl to Pd(II); used in ROMP &amp; insertion"
+        ],
+        answer: 1
+      },
+      {
+        topic: "Elementary Organometallic Reactions",
+        q: "Can oxidative addition occur at an 18 e⁻ complex?",
+        options: [
+          "Yes, directly, because 18 e⁻ metals are the most electron-rich and nucleophilic",
+          "No; oxidative addition is possible only for 16 e⁻ square-planar d<sup>8</sup> complexes",
+          "No; it requires the metal to start in a high oxidation state",
+          "Yes, but only if a ligand first dissociates to open a vacant site"
+        ],
+        answer: 3
+      },
+      {
+        topic: "Elementary Organometallic Reactions",
+        q: "How can reductive elimination occur from a complex with fewer than 18 e⁻?",
+        options: [
+          "Only if a ligand first coordinates to bring it to 18 e⁻; π-acceptors such as CO, alkenes and P(OR)<sub>3</sub> promote the reaction",
+          "Only if a ligand first dissociates; strong σ-donors such as PMe<sub>3</sub> promote the reaction",
+          "It occurs directly with no ligand change; strong σ-donors promote it by making the metal electron-rich",
+          "It cannot occur, as reductive elimination is restricted to 18 e⁻ metals in low oxidation states"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Elementary Organometallic Reactions",
+        q: "Concerted oxidative addition of H<sub>2</sub> must give cis hydrides. How could a trans dihydride then be obtained?",
+        options: [
+          "Directly from the 3-centre transition state if the metal is d<sup>8</sup>",
+          "Through a subsequent ligand exchange (isomerisation) after the addition",
+          "By S<sub>N</sub>2-type attack of H<sub>2</sub> on the metal",
+          "By using a more electron-rich metal, which switches the concerted pathway to trans addition"
+        ],
+        answer: 1
+      },
+      {
+        topic: "Elementary Organometallic Reactions",
+        q: "Which complex undergoes oxidative addition of H<sub>2</sub> more readily, [IrCl(CO)(PPh<sub>3</sub>)<sub>2</sub>] or [RhCl(CO)(PPh<sub>3</sub>)<sub>2</sub>]?",
+        options: [
+          "The Ir complex: 3rd-row metals are more electron-rich and form stronger M–H bonds",
+          "The Rh complex: 2nd-row metals are more electron-rich and form stronger M–H bonds",
+          "Neither; both are 18 e⁻ complexes and so cannot react",
+          "Both react equally, as they are in the same group with identical ligands"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Elementary Organometallic Reactions",
+        q: "Which complex undergoes oxidative addition of H<sub>2</sub> more readily, [IrCl(CO)(PMe<sub>3</sub>)<sub>2</sub>] or [IrCl(CO)(PPh<sub>3</sub>)<sub>2</sub>]?",
+        options: [
+          "The PPh<sub>3</sub> complex: PPh<sub>3</sub> is the stronger σ-donor, so Ir is more electron-rich",
+          "The PMe<sub>3</sub> complex: PMe<sub>3</sub> is the stronger σ-donor, so Ir is more electron-rich",
+          "The PPh<sub>3</sub> complex: PPh<sub>3</sub> is the stronger π-acceptor, so Ir is more electrophilic",
+          "Both react equally, since the phosphine only affects the steric environment"
+        ],
+        answer: 1
+      },
+      {
+        topic: "Elementary Organometallic Reactions",
+        q: "Which reacts more readily with an acyl chloride by oxidative addition, [Fe(CO)<sub>4</sub>]<sup>2−</sup> or [Mn(CO)<sub>6</sub>]?",
+        options: [
+          "[Mn(CO)<sub>6</sub>]: it has the higher oxidation state, which favours oxidative addition",
+          "[Mn(CO)<sub>6</sub>]: it is 18 e⁻ and neutral, so ligand dissociation is not needed",
+          "[Fe(CO)<sub>4</sub>]<sup>2−</sup>: it is anionic with a low oxidation state, so the metal is highly nucleophilic",
+          "Both react equally, since both obey the 18-electron rule"
+        ],
+        answer: 2
+      },
+      {
+        topic: "Elementary Organometallic Reactions",
+        q: "Which reacts with HCl by oxidative addition, [Os(CO)<sub>3</sub>(PPh<sub>3</sub>)<sub>2</sub>] or [Ti(Cp)<sub>2</sub>Cl<sub>2</sub>]?",
+        options: [
+          "The Ti complex: Ti(IV) is in a high oxidation state, which favours oxidative addition",
+          "The Ti complex: it is 16 e⁻, so it readily adds HCl",
+          "Neither; HCl is polar and so can add only by an S<sub>N</sub>2 pathway",
+          "The Os complex: it is an electron-rich, low-oxidation-state 3rd-row metal, whereas Ti(IV) is d<sup>0</sup> with no electrons to oxidise"
+        ],
+        answer: 3
+      },
+      {
+        topic: "Elementary Organometallic Reactions",
+        q: "Which undergoes reductive elimination more readily, Pt(Br)(PMe<sub>3</sub>)<sub>2</sub>(CH<sub>3</sub>) or [Pt(Br)<sub>2</sub>(PMe<sub>3</sub>)<sub>2</sub>(CH<sub>3</sub>)(CH<sub>3</sub>CN)]<sup>+</sup>?",
+        options: [
+          "The cationic Pt(IV) complex: it is electron-poor, high-oxidation-state and 18 e⁻",
+          "The neutral Pt(II) complex: it is electron-rich and low-oxidation-state",
+          "The neutral Pt(II) complex: it is 16 e⁻, so it readily loses an alkyl",
+          "Neither; reductive elimination occurs only from d<sup>0</sup> metals"
+        ],
+        answer: 0
+      },
+      {
+        topic: "Elementary Organometallic Reactions",
+        q: "Why does Pd(Ph<sub>2</sub>PCH<sub>2</sub>CH<sub>2</sub>PPh<sub>2</sub>)(CH<sub>3</sub>)(OPh) undergo reductive elimination more readily than Pd(PPh<sub>3</sub>)<sub>2</sub>(CH<sub>3</sub>)(OPh)?",
+        options: [
+          "The chelate forces the groups trans, which reductive elimination requires",
+          "The chelating diphosphine locks the CH<sub>3</sub> and OPh groups cis, which reductive elimination requires",
+          "The chelate makes Pd more electron-rich, which favours reductive elimination",
+          "Monodentate PPh<sub>3</sub> is a stronger π-acceptor, which suppresses reductive elimination"
+        ],
+        answer: 1
+      }
+    ];
+
+    const LETTERS = ["A", "B", "C", "D"];
+
+    const els = {
+      startScreen: document.getElementById("start-screen"),
+      quizScreen: document.getElementById("quiz-screen"),
+      resultsScreen: document.getElementById("results-screen"),
+      startSubtitle: document.getElementById("start-subtitle"),
+      bankCount: document.getElementById("bank-count"),
+      quizCount: document.getElementById("quiz-count"),
+      topicCount: document.getElementById("topic-count"),
+      instantFeedback: document.getElementById("instant-feedback"),
+      startBtn: document.getElementById("start-btn"),
+      progressText: document.getElementById("progress-text"),
+      liveScore: document.getElementById("live-score"),
+      quitBtn: document.getElementById("quit-btn"),
+      progressFill: document.getElementById("progress-fill"),
+      questionTopic: document.getElementById("question-topic"),
+      questionText: document.getElementById("question-text"),
+      optionsList: document.getElementById("options-list"),
+      feedbackBanner: document.getElementById("feedback-banner"),
+      nextBtn: document.getElementById("next-btn"),
+      finalScore: document.getElementById("final-score"),
+      finalPercent: document.getElementById("final-percent"),
+      restartBtn: document.getElementById("restart-btn"),
+      homeBtn: document.getElementById("home-btn"),
+      topicBreakdown: document.getElementById("topic-breakdown"),
+      tabMissed: document.getElementById("tab-missed"),
+      tabAll: document.getElementById("tab-all"),
+      reviewList: document.getElementById("review-list")
+    };
+
+    const state = {
+      questions: [],
+      currentIndex: 0,
+      score: 0,
+      instantMode: true,
+      selectedIndex: null,
+      answered: false,
+      autoAdvanceTimer: null,
+      resetConfirmTimer: null,
+      confirmingReset: false,
+      reviewFilter: "missed"
+    };
+
+    function shuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function initStartScreen() {
+      const total = QUESTION_BANK.length;
+      const actualQuizLen = Math.min(QUIZ_LENGTH, total);
+      const uniqueTopics = new Set(QUESTION_BANK.map(q => q.topic)).size;
+
+      els.bankCount.textContent = total;
+      els.quizCount.textContent = actualQuizLen;
+      els.topicCount.textContent = uniqueTopics;
+      els.startSubtitle.textContent =
+        `Each quiz selects ${actualQuizLen} random multiple-choice questions from the ${total}-question bank and reshuffles both question and option order every time you restart.`;
+      els.startBtn.textContent = `Start ${actualQuizLen}-Question Quiz`;
+      els.restartBtn.textContent = `Start New Quiz (${actualQuizLen} Fresh Random Questions)`;
+      els.tabAll.textContent = `All ${actualQuizLen} Questions`;
+    }
+
+    function showScreen(screen) {
+      els.startScreen.classList.add("hidden");
+      els.quizScreen.classList.add("hidden");
+      els.resultsScreen.classList.add("hidden");
+      screen.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function clearTimers() {
+      if (state.autoAdvanceTimer) {
+        clearTimeout(state.autoAdvanceTimer);
+        state.autoAdvanceTimer = null;
+      }
+      if (state.resetConfirmTimer) {
+        clearTimeout(state.resetConfirmTimer);
+        state.resetConfirmTimer = null;
+      }
+      state.confirmingReset = false;
+      els.quitBtn.classList.remove("confirming");
+      els.quitBtn.textContent = "Reset";
+    }
+
+    function startQuiz() {
+      clearTimers();
+      const count = Math.min(QUIZ_LENGTH, QUESTION_BANK.length);
+      state.instantMode = els.instantFeedback.checked;
+      state.currentIndex = 0;
+      state.score = 0;
+      state.questions = shuffle(QUESTION_BANK).slice(0, count).map(item => {
+        const indexedOptions = item.options.map((text, idx) => ({
+          text,
+          isCorrect: idx === item.answer
+        }));
+        const shuffledOptions = shuffle(indexedOptions);
+        return {
+          topic: item.topic,
+          q: item.q,
+          options: shuffledOptions.map(o => o.text),
+          answer: shuffledOptions.findIndex(o => o.isCorrect),
+          userChoice: null
+        };
+      });
+
+      showScreen(els.quizScreen);
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      clearTimers();
+      const total = state.questions.length;
+      const item = state.questions[state.currentIndex];
+
+      state.selectedIndex = null;
+      state.answered = false;
+
+      els.progressText.textContent = `Question ${state.currentIndex + 1} of ${total}`;
+      els.progressFill.style.width = `${(state.currentIndex / total) * 100}%`;
+      els.liveScore.textContent = state.instantMode ? `Score: ${state.score}` : "Exam Mode";
+
+      els.questionTopic.textContent = item.topic;
+      els.questionText.innerHTML = item.q;
+
+      els.feedbackBanner.className = "feedback-banner hidden";
+      els.feedbackBanner.innerHTML = "";
+
+      els.nextBtn.disabled = true;
+      els.nextBtn.textContent =
+        state.currentIndex === total - 1 ? "See Results" : "Next Question";
+
+      els.optionsList.innerHTML = "";
+      item.options.forEach((optHtml, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.dataset.index = idx;
+        btn.innerHTML = `<span class="option-letter">${LETTERS[idx]}</span><span class="option-text">${optHtml}</span>`;
+        btn.addEventListener("click", () => handleOptionSelect(idx));
+        els.optionsList.appendChild(btn);
+      });
+    }
+
+    function handleOptionSelect(idx) {
+      const item = state.questions[state.currentIndex];
+      const buttons = Array.from(els.optionsList.querySelectorAll(".option-btn"));
+
+      if (state.instantMode) {
+        if (state.answered) return;
+        state.answered = true;
+        state.selectedIndex = idx;
+        item.userChoice = idx;
+
+        const isCorrect = idx === item.answer;
+        if (isCorrect) state.score += 1;
+        els.liveScore.textContent = `Score: ${state.score}`;
+
+        buttons.forEach((btn, i) => {
+          btn.disabled = true;
+          if (i === item.answer) {
+            btn.classList.add("correct");
+          } else if (i === idx && !isCorrect) {
+            btn.classList.add("wrong");
+          }
+        });
+
+        els.feedbackBanner.classList.remove("hidden", "correct", "wrong");
+        if (isCorrect) {
+          els.feedbackBanner.classList.add("correct");
+          els.feedbackBanner.textContent = "Correct!";
+          els.nextBtn.disabled = false;
+          state.autoAdvanceTimer = setTimeout(() => {
+            advanceQuestion();
+          }, 800);
+        } else {
+          els.feedbackBanner.classList.add("wrong");
+          els.feedbackBanner.innerHTML = `Incorrect — correct answer: <strong>${LETTERS[item.answer]}</strong>`;
+          els.nextBtn.disabled = false;
+        }
+      } else {
+        state.selectedIndex = idx;
+        buttons.forEach((btn, i) => {
+          btn.classList.toggle("selected", i === idx);
+        });
+        els.nextBtn.disabled = false;
+      }
+    }
+
+    function advanceQuestion() {
+      if (state.autoAdvanceTimer) {
+        clearTimeout(state.autoAdvanceTimer);
+        state.autoAdvanceTimer = null;
+      }
+
+      const item = state.questions[state.currentIndex];
+      if (!state.instantMode) {
+        if (state.selectedIndex === null) return;
+        item.userChoice = state.selectedIndex;
+        if (state.selectedIndex === item.answer) {
+          state.score += 1;
+        }
+      }
+
+      if (state.currentIndex + 1 < state.questions.length) {
+        state.currentIndex += 1;
+        renderQuestion();
+      } else {
+        els.progressFill.style.width = "100%";
+        renderResults();
+      }
+    }
+
+    function renderResults() {
+      clearTimers();
+      const total = state.questions.length;
+      const pct = Math.round((state.score / total) * 100);
+
+      els.finalScore.textContent = `${state.score} / ${total}`;
+      let remark = "Keep revising the missed topics below and try another round.";
+      if (pct >= 90) remark = "Outstanding recall across the syllabus.";
+      else if (pct >= 75) remark = "Strong result — review the missed questions to sharpen up.";
+      else if (pct >= 55) remark = "Solid progress — focus on your weaker topics below.";
+      els.finalPercent.textContent = `${pct}% — ${remark}`;
+
+      const topicStats = new Map();
+      state.questions.forEach(item => {
+        if (!topicStats.has(item.topic)) {
+          topicStats.set(item.topic, { correct: 0, total: 0 });
+        }
+        const entry = topicStats.get(item.topic);
+        entry.total += 1;
+        if (item.userChoice === item.answer) entry.correct += 1;
+      });
+
+      els.topicBreakdown.innerHTML = "";
+      topicStats.forEach((stats, topicName) => {
+        const row = document.createElement("div");
+        row.className = "topic-row";
+        row.innerHTML = `<span>${topicName}</span><strong>${stats.correct} / ${stats.total}</strong>`;
+        els.topicBreakdown.appendChild(row);
+      });
+
+      state.reviewFilter = "missed";
+      els.tabMissed.classList.add("active");
+      els.tabAll.classList.remove("active");
+      renderReviewList();
+
+      showScreen(els.resultsScreen);
+    }
+
+    function renderReviewList() {
+      els.reviewList.innerHTML = "";
+      const items = state.questions
+        .map((q, idx) => ({ ...q, num: idx + 1 }))
+        .filter(q => state.reviewFilter === "all" || q.userChoice !== q.answer);
+
+      if (items.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "review-item is-correct";
+        empty.innerHTML = `<p class="review-q" style="margin:0;">Perfect score — no missed questions to review!</p>`;
+        els.reviewList.appendChild(empty);
+        return;
+      }
+
+      items.forEach(item => {
+        const isCorrect = item.userChoice === item.answer;
+        const card = document.createElement("div");
+        card.className = `review-item ${isCorrect ? "is-correct" : "is-wrong"}`;
+
+        const yourAnsHtml = isCorrect
+          ? `<div class="review-ans good">Your answer (${LETTERS[item.userChoice]}): ${item.options[item.userChoice]}</div>`
+          : `<div class="review-ans bad">Your answer (${LETTERS[item.userChoice]}): ${item.options[item.userChoice]}</div>
+             <div class="review-ans good">Correct answer (${LETTERS[item.answer]}): ${item.options[item.answer]}</div>`;
+
+        card.innerHTML = `
+          <div class="topic-tag" style="margin-bottom:8px;">Q${item.num} · ${item.topic}</div>
+          <p class="review-q">${item.q}</p>
+          ${yourAnsHtml}
+        `;
+        els.reviewList.appendChild(card);
+      });
+    }
+
+    els.startBtn.addEventListener("click", startQuiz);
+    els.restartBtn.addEventListener("click", startQuiz);
+    els.homeBtn.addEventListener("click", () => {
+      clearTimers();
+      showScreen(els.startScreen);
+    });
+    els.nextBtn.addEventListener("click", advanceQuestion);
+
+    els.quitBtn.addEventListener("click", () => {
+      if (!state.confirmingReset) {
+        state.confirmingReset = true;
+        els.quitBtn.classList.add("confirming");
+        els.quitBtn.textContent = "Confirm Reset?";
+        state.resetConfirmTimer = setTimeout(() => {
+          state.confirmingReset = false;
+          els.quitBtn.classList.remove("confirming");
+          els.quitBtn.textContent = "Reset";
+        }, 3000);
+      } else {
+        clearTimers();
+        showScreen(els.startScreen);
+      }
+    });
+
+    els.tabMissed.addEventListener("click", () => {
+      state.reviewFilter = "missed";
+      els.tabMissed.classList.add("active");
+      els.tabAll.classList.remove("active");
+      renderReviewList();
+    });
+
+    els.tabAll.addEventListener("click", () => {
+      state.reviewFilter = "all";
+      els.tabAll.classList.add("active");
+      els.tabMissed.classList.remove("active");
+      renderReviewList();
+    });
+
+    document.addEventListener("keydown", e => {
+      if (els.quizScreen.classList.contains("hidden")) return;
+      if (e.key >= "1" && e.key <= "4") {
+        const idx = Number(e.key) - 1;
+        handleOptionSelect(idx);
+      } else if (e.key === "Enter" && !els.nextBtn.disabled) {
+        e.preventDefault();
+        advanceQuestion();
+      }
+    });
+
+    initStartScreen();
+  </script>
+</body>
+</html>
